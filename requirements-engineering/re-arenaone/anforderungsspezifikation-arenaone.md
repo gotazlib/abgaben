@@ -744,7 +744,7 @@ Die Werte sind Vorschläge von Gruppe 9: `A` = unsere Annahme, `B` = angelehnt a
 | ID | Parameter | Vorschlag | verwendet in | Quelle | offen |
 |---|---|---|---|---|---|
 | PA-01 | Zeitraster und Mindestdauer einer Reservation | 30-Minuten-Raster, mind. 60 Minuten | FA-01, FA-04, FA-05 | `A` | OP-01 |
-| PA-02 | Buchungsvorlauf (für Einzelreservationen; Serien siehe OP-03) | Privat 14 Tage, Verein/Firma/Trainingsgruppe 90 Tage | FA-04, FA-05, FA-25 | `A` | OP-02, OP-03, OP-18 |
+| PA-02 | Buchungsvorlauf (für Einzelreservationen; Serien siehe OP-03) | Privat 14 Tage; Verein, Firma und Trainingsgruppe 90 Tage | FA-04, FA-05, FA-25 | `A` | OP-02, OP-03, OP-18 |
 | PA-03 | gleichzeitig offene Einzelreservationen | Privat 3, übrige Gruppen ohne Begrenzung | FA-25 | `A` | OP-02 |
 | PA-04 | Stornofrist (kostenlos, ohne Vermerk) | 24 Stunden vor Beginn | FA-09, FA-10, FA-11 | `S` (S-05), `B` | OP-05 |
 | PA-05 | Annahmefrist Warteliste | 30 Minuten, höchstens bis Beginn | FA-15 | `A` (Vergabe «wer zuerst bucht»: `S`, S-07) | OP-06 |
@@ -788,7 +788,7 @@ Priorisiert nach MoSCoW. Die Stufen entsprechen den Prioritäten aus Block 1 (Fo
 
 <!-- VARIANTE-SELF-SERVICE: wird von werkzeuge/pruefe_spezifikation.py mit den Vermerken in Kapitel 6 und 7 verglichen -->
 
-Entscheidet die Geschäftsleitung in PVA 5 «Self-Service gehört zu Release 1», werden diese sieben Anforderungen Must (Modalverb «muss»), und FA-13, FA-36 und QA-07 (Last durch Kundschaft am Abend) gewinnen an Gewicht. Entscheidet sie «nein», wandern sie zu den Won't-Anforderungen; am Kernprozess ändert sich nichts.
+Entscheidet die Geschäftsleitung in PVA 5 «Self-Service gehört zu Release 1», werden diese sieben Anforderungen Must (Modalverb «muss»), und FA-13 und QA-07 (Last durch Kundschaft am Abend) gewinnen an Gewicht. Entscheidet sie «nein», wandern sie zu den Won't-Anforderungen; am Kernprozess ändert sich nichts.
 
 **Was die Simulation an der Priorisierung verschoben hat** (alles `S`, in PVA 5 zu bestätigen): die Erinnerung am Vortag (FA-22) von Could auf Should (S-08), Kontingente für Abendstunden (FA-26) von Could auf Should (S-04, Konflikt K-01). Die drei Muss-Punkte der gespielten Geschäftsleitung – Gesamtübersicht, keine Doppelbuchungen, Vereinsserien (S-01) – waren schon vorher Must.
 
@@ -1007,6 +1007,7 @@ Bis zur Freigabe v1.0 arbeitet Gruppe 9 Rückmeldungen direkt ein und vermerkt s
 | 0.5 | 25.10.2026 | Erste vollständige Fassung aus der Analyse der Projektvorstellung, den Ermittlungsdokumenten (R1–R5) und dem simulierten Interview: Use Cases, funktionale und Qualitätsanforderungen, Randbedingungen, Parameter, MoSCoW-Priorisierung, Nachverfolgbarkeit, interne Prüfung, offene Punkte für PVA 5 | Gruppe 9 |
 | 0.6 | 25.10.2026 | Befunde aus dem KI-Versuch (RE 10): sechs Widersprüche und eine Lücke behoben (PB-10 bis PB-16: FA-18, FA-26, QA-13, QA-15, PA-02, neuer Parameter PA-11), fünf neue offene Punkte OP-18 bis OP-22, Ergänzungen in OP-03, OP-05, OP-06, OP-08, OP-13, OP-17. Keine Anforderung neu oder gestrichen. Nach der internen Abnahme: zweiter Faktor für Mitarbeitende aus dem Akzeptanzkriterium in den Satz von QA-14 übernommen, Titel von FA-12 ohne «sofort» (Zeitbedarf regelt QA-09), Glossarzeile «Stornofrist» korrigiert, Versionsangaben nachgeführt. | Gruppe 9 |
 | 0.7 | 28.10.2026 | Soll-Prozess ohne Self-Service (PB-17): Kernprozess über den Empfang, Online-Selbstbuchung als «Variante Self-Service» (Should, abhängig von OP-02). FA-01 «Freie Zeitfenster anzeigen» (für den Empfang) und FA-16 «Serienantrag erfassen» (durch den Empfang) neu formuliert; FA-10 und QA-03 von Must auf Should; neu FA-36 «Verfügbarkeit online anzeigen» und FA-37 «Serie online beantragen» (Kapitel 6.12); Akzeptanzkriterien von FA-03, FA-08, FA-11, FA-13 bis FA-15, FA-19, FA-22, QA-07, QA-14 und die Berechtigungsmatrix QA-13 an den Kernprozess angepasst; Use Cases UC-02 bis UC-05 mit Kernablauf und Variante; Aktivitätsdiagramm Soll-Prozess, Use-Case- und Kontextdiagramm mit gestrichelter Variante; Bestätigungsliste für Gruppe 2 ergänzt | Gruppe 9 |
+| 0.7 | 06.12.2026 | Korrekturen bei der Gesamtprüfung vor der Abgabe, ohne neue oder geänderte Anforderung: Verweise in Kapitel 8 (Variante Self-Service) und Kapitel 13 (OP-05, OP-21) berichtigt; Glossar «Kanal» an FA-05 angeglichen (Schalter), Synonym «Sperrung» bei «Sperrzeit» ergänzt (PB-04); PA-02 ohne Schrägstrich-Aufzählung | Gruppe 9 |
 | 0.8 | `[nach PVA 5]` | Ergebnisse des echten Interviews und der Bestätigungsliste eingearbeitet; jede `S`- und `A`-Quelle bestätigt, geändert oder gestrichen; Entscheid zur Variante Self-Service | |
 | 1.0 | `[Datum]` | Freigabe durch Gruppe 2 (Geschäftsleitung ArenaOne) | |
 
@@ -1035,7 +1036,7 @@ Hauptbegriffe aus dem gemeinsamen [Glossar](glossar.md) (Entwurf, von Gruppe 2 n
 | Stornofrist | Zeitpunkt vor Beginn, bis zu dem ohne Folgen storniert werden kann; Wert als Parameter PA-04 | |
 | Doppelbuchung | zwei Reservationen für dieselbe Anlage im selben Zeitraum | Überbuchung |
 | Warteliste | Liste von Kunden, die eine bereits belegte Zeit wollen und benachrichtigt werden, wenn sie frei wird | Nachrückliste |
-| Kanal | Weg, auf dem eine Reservationsanfrage eingeht: Telefon, E-Mail, Empfang, in der Variante Self-Service auch online | Eingangskanal |
+| Kanal | Weg, auf dem eine Reservationsanfrage eingeht: Telefon, E-Mail, Schalter (direkt am Empfang), in der Variante Self-Service auch online | Eingangskanal |
 | Empfang | Mitarbeitende am Schalter, die Reservationen entgegennehmen und koordinieren | Rezeption, Front Desk |
 | Kunde | Person oder Organisation, die eine Reservation macht | Nutzer, User, Spieler |
 | Kundengruppe | Kategorie von Kunden mit eigenen Regeln: Privatkunde, Verein, Firma, Trainingsgruppe | Kundensegment, Kundenart |
@@ -1044,7 +1045,7 @@ Hauptbegriffe aus dem gemeinsamen [Glossar](glossar.md) (Entwurf, von Gruppe 2 n
 | Buchungsvorlauf | wie weit im Voraus eine Kundengruppe reservieren darf | Vorlaufzeit, Buchungsfenster |
 | Kontingent | für eine Kundengruppe reservierte Zeitfenster (z. B. Vereine Mo–Do 18–21 Uhr) | Blockzeit |
 | Primetime | stark nachgefragte Zeitfenster (abends, Wochenende) | Hauptzeit, Spitzenzeit |
-| Sperrzeit | Zeitraum, in dem eine Anlage nicht reservierbar ist (Unterhalt, Turnier, Umbau, Wetter) | Blockierung |
+| Sperrzeit | Zeitraum, in dem eine Anlage nicht reservierbar ist (Unterhalt, Turnier, Umbau, Wetter) | Sperrung, Blockierung |
 | Auslastung | Anteil der reservierten Zeit an der reservierbaren Zeit einer Anlage (Öffnungszeit ohne Sperrzeiten); Berechnung siehe FA-29 | Belegungsquote |
 | Benachrichtigung | Nachricht des Systems an Kunden oder Mitarbeitende (Bestätigung, Erinnerung, Wartelisten-Info, Änderung) | Information, Notification |
 | Zeitfenster *(Spezifikation)* | Zeitraum mit Beginn und Ende auf einer Anlage im Raster PA-01; Einheit, in der Verfügbarkeit angezeigt und reserviert wird | Slot |
@@ -1060,7 +1061,7 @@ Sortiert nach Bedeutung für den Umfang; die Muss-Fragen für das Interview sind
 | OP-02 | Sollen Kundinnen und Kunden selbst online reservieren (Self-Service) oder reserviert weiterhin der Empfang? Gehört Self-Service zu Release 1 (Must), ist es wichtig (Should) oder später (Won't)? Welcher Vorlauf und wie viele offene Reservationen je Kundengruppe? | online wichtig, zum Start verzichtbar (S-03); Privatkunde plant 2–3 Tage, für Samstag eine Woche voraus | Variante Self-Service: FA-04, FA-09, FA-10, FA-36, FA-37, QA-01, QA-03; dazu FA-13, PA-02, PA-03 | V-01, V-02 | Geschäftsleitung, Empfang | offen |
 | OP-03 | Wer beantragt und wer bestätigt Serien? Gibt es eine Saison (Beginn, Ende), Ferienunterbrüche? *Aus dem KI-Versuch:* Gilt der Buchungsvorlauf (PA-02) auch für Serien, und ist der Höchstanteil PA-10 für Serien eine harte Grenze oder ein Hinweis für die GL? (A-14, A-18) | Verein beantragt im Juni für die Wintersaison; sagt Einzeltermine selbst ab, neue Abendzeiten steuert die GL (S-06) | FA-16 bis FA-19 | V-12 bis V-14 | Vereine, Empfang | offen |
 | OP-04 | Gehören Preise, Bezahlung oder Rechnungen für Firmen und Vereine zum System? | offen (W-3); GL: «niemand spielt, ohne zu bezahlen» | WO-01, IF-08, IF-09 | V-21 | Geschäftsleitung | offen |
-| OP-05 | Was gilt bei kurzfristiger Stornierung: Frist, Gebühr, Unterschiede je Kundengruppe? *Aus dem KI-Versuch:* Zählt eine Stornierung durch den Empfang nach der Frist als kurzfristig? (A-21) | 24 h, danach voller Preis, ausser jemand übernimmt (S-05); Verein will Ausnahmen (W-2) | FA-09, FA-10, PA-04 | V-09, V-10 | Geschäftsleitung | offen |
+| OP-05 | Was gilt bei kurzfristiger Stornierung: Frist, Gebühr, Unterschiede je Kundengruppe? *Aus dem KI-Versuch:* Zählt eine Stornierung durch den Empfang nach der Frist als kurzfristig? (A-21) | 24 h, danach voller Preis, ausser jemand übernimmt (S-05); Verein will Ausnahmen (W-2) | FA-09, FA-10, FA-11, PA-04 | V-09, V-10 | Geschäftsleitung | offen |
 | OP-06 | Ist eine Warteliste gewünscht? Wenn ja: alle gleichzeitig benachrichtigen («wer zuerst bestätigt») oder der Reihe nach? *Aus dem KI-Versuch:* Ist das frei gewordene Zeitfenster während der Annahmefrist PA-05 nur für die Benachrichtigten reservierbar oder sofort für alle? (A-20) | alle benachrichtigen, wer zuerst bucht – von der GL als unsicher bezeichnet (S-07, W-5) | FA-13 bis FA-15, PA-05 | V-11 | Geschäftsleitung, Empfang | offen |
 | OP-07 | Welche Benachrichtigungen braucht es, über welchen Kanal (E-Mail, SMS)? | Bestätigung und Erinnerung am Vortag, keine Werbung (S-08) | FA-21 bis FA-23, FA-35, PA-06 | V-15, V-16 | Kunden, Empfang | offen |
 | OP-08 | Dürfen Trainerinnen und Trainer selbst reservieren oder Serien beantragen? Sehen sie Teilnehmende? *Aus dem KI-Versuch:* Welche Trainingsgruppen gelten als die «eigenen» eines Trainers (QA-13)? (A-10) | Trainer selbständig, feste Serien, wollen selbst verschieben; keine Trainerplanung (S-11) | FA-16, QA-13 | V-23 | Trainer, Geschäftsleitung | offen |
@@ -1076,7 +1077,7 @@ Sortiert nach Bedeutung für den Umfang; die Muss-Fragen für das Interview sind
 | OP-18 | Darf der Empfang beim Reservieren im Auftrag die Buchungsregeln der Kundengruppe übersteuern (z. B. Stammkunde ruft für in drei Wochen an)? Wenn ja: mit Begründung im Verlauf? | – | FA-05, FA-11, FA-25 | V-33 (neu, KI-Versuch A-13) | Empfang, Geschäftsleitung | offen |
 | OP-19 | Gibt es eine Rolle «Betrieb der Anlage» (z. B. Hauswart), die nur Sperrzeiten erfasst? | – | FA-27, QA-13, FA-33 | V-34 (neu, KI-Versuch A-08, PB-12) | Geschäftsleitung | offen |
 | OP-20 | Wer legt Kundenkonten an: können sich Privatkunden selbst registrieren oder erfasst sie der Empfang? Wer bestimmt die berechtigten Personen eines Vereins oder einer Firma? | – | FA-07, FA-08, QA-13 | V-35 (neu, KI-Versuch A-11, A-30) | Empfang, Geschäftsleitung | offen |
-| OP-21 | Was sehen Besucher ohne Anmeldung und angemeldete Kunden bei belegten Zeitfenstern: nur die freien (QA-14) oder «belegt» ohne Namen, damit sie sich auf die Warteliste setzen können (FA-13)? | – | FA-01, FA-13, QA-14 | V-36 (neu, KI-Versuch A-05) | Geschäftsleitung, Kunden | offen |
+| OP-21 | Was sehen Besucher ohne Anmeldung und angemeldete Kunden bei belegten Zeitfenstern: nur die freien (QA-14) oder «belegt» ohne Namen, damit sie sich auf die Warteliste setzen können (FA-13)? | – | FA-36, FA-13, QA-14 | V-36 (neu, KI-Versuch A-05) | Geschäftsleitung, Kunden | offen |
 | OP-22 | Was heisst «verschieben» für Reservationen, die eine Sperrzeit trifft: Wer wählt den Ersatz, gelten die Buchungsregeln, und zählt eine solche Stornierung als kurzfristig? | – | FA-23, FA-28, FA-30 | V-37 (neu, KI-Versuch A-21, A-24) | Empfang | offen |
 
 ## Quellenverzeichnis

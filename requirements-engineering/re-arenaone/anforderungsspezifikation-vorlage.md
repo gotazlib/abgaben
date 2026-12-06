@@ -283,7 +283,7 @@ Kapitel 2–4 beschreiben Ausgangslage, Ziele und Stakeholder, Kapitel 5–7 die
 
 | Version | Datum | Änderung | Autor |
 |---|---|---|---|
-| 0.1 | `[Datum]` | Gliederung, Ziele und erste Anforderungen aus der Projektvorstellung PVA 2 | Ardian Ibrahimaj |
+| 0.1 | `[Datum]` | Gliederung, Ziele und erste Anforderungen aus der Projektvorstellung PVA 2 | Gruppe 9 |
 | 0.3 | | Ergebnisse Interview PVA 5 eingearbeitet | |
 | 0.5 | | Zwischenstand PVA 6 und Prüfung Folie 45/47; zum Review an Gruppe 2 | |
 | 1.0 | | Freigabe durch Gruppe 2 | |

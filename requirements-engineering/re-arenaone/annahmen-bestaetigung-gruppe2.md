@@ -29,7 +29,7 @@ Kapitel 7.3. Ändert sich ein Wert, bleibt die Anforderung gleich.
 | ID | Annahme / vorgeschlagener Wert | Quelle | bestätigt (ja / nein / geändert) | neuer Wert / Bemerkung |
 |---|---|---|---|---|
 | PA-01 | Zeitraster und Mindestdauer einer Reservation: **30-Minuten-Raster, mind. 60 Minuten** (verwendet in FA-01, FA-04, FA-05) | `A` | | |
-| PA-02 | Buchungsvorlauf (für Einzelreservationen; Serien siehe OP-03): **Privat 14 Tage, Verein/Firma/Trainingsgruppe 90 Tage** (verwendet in FA-04, FA-05, FA-25) | `A` | | |
+| PA-02 | Buchungsvorlauf (für Einzelreservationen; Serien siehe OP-03): **Privat 14 Tage; Verein, Firma und Trainingsgruppe 90 Tage** (verwendet in FA-04, FA-05, FA-25) | `A` | | |
 | PA-03 | gleichzeitig offene Einzelreservationen: **Privat 3, übrige Gruppen ohne Begrenzung** (verwendet in FA-25) | `A` | | |
 | PA-04 | Stornofrist (kostenlos, ohne Vermerk): **24 Stunden vor Beginn** (verwendet in FA-09, FA-10, FA-11) | `S` (S-05), `B` | | |
 | PA-05 | Annahmefrist Warteliste: **30 Minuten, höchstens bis Beginn** (verwendet in FA-15) | `A` (Vergabe «wer zuerst bucht»: `S`, S-07) | | |

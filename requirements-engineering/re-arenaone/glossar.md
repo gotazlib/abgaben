@@ -1,6 +1,6 @@
 # Glossar ArenaOne
 
-Begleitet die Anforderungsspezifikation. Stand: 25.10.2026, **Entwurf vor PVA 5** – keiner der Begriffe ist von Gruppe 2 bestätigt. Regeln und Zweck wie in der [Vorlage](vorlagen/glossar.md): ein Begriff = eine Bedeutung; Synonyme werden genannt, in der Spezifikation steht nur der Hauptbegriff (Folie 47: uneinheitliche Terminologie).
+Begleitet die Anforderungsspezifikation. Stand: 06.12.2026, **Entwurf vor PVA 5** – keiner der Begriffe ist von Gruppe 2 bestätigt. Regeln und Zweck wie in der [Vorlage](vorlagen/glossar.md): ein Begriff = eine Bedeutung; Synonyme werden genannt, in der Spezifikation steht nur der Hauptbegriff (Folie 47: uneinheitliche Terminologie).
 
 > **Befund aus der Präsentation:** Gruppe 2 verwendet «Buchung» und «Reservation» abwechselnd (`F2`–`F5`), ebenso «Stornierung» und «Absage» (`F5`) sowie «Serie», «wiederkehrende Buchung» und «wiederkehrende Reservation». Wir schlagen unten je einen Hauptbegriff vor und lassen ihn in PVA 5 bestätigen.
 
@@ -29,7 +29,7 @@ Quellenkürzel wie in der [Analyse](analyse-arenaone.md): `F` = Folie, `N` = Spr
 | **Doppelbuchung** | zwei Reservationen für dieselbe Anlage im selben Zeitraum | Überbuchung | | `F3` | nein |
 | **Fehlbuchung** | Reservation mit falscher Anlage, Zeit oder Person | | | `F3` | nein |
 | **Warteliste** | Liste von Kunden, die eine bereits belegte Zeit wollen und benachrichtigt werden, wenn sie frei wird | Nachrückliste | ob gewünscht: offen (`F5`) | `F5` | nein |
-| **Kanal** | Weg, auf dem eine Reservationsanfrage eingeht: Telefon, E-Mail, Empfang, in der Variante Self-Service auch online (offen, OP-02) | Eingangskanal | | `F2` | nein |
+| **Kanal** | Weg, auf dem eine Reservationsanfrage eingeht: Telefon, E-Mail, Schalter (direkt am Empfang), in der Variante Self-Service auch online (offen, OP-02) | Eingangskanal | | `F2` | nein |
 | **Empfang** | Mitarbeitende am Schalter, die Reservationen entgegennehmen und koordinieren | Rezeption, Front Desk | | `F2`, `F5` | nein |
 | **Kunde** | Person oder Organisation, die eine Reservation macht | Nutzer, User, Spieler | Oberbegriff für die Kundengruppen | `F2` | nein |
 | **Kundengruppe** | Kategorie von Kunden mit eigenen Regeln: Privatkunde, Verein, Firma, Trainingsgruppe | Kundensegment, Kundenart | ob Vereine und Firmen eine Gruppe sind: offen (V-05) | `F2`, `F3`, `F5` | nein |
@@ -43,8 +43,8 @@ Quellenkürzel wie in der [Analyse](analyse-arenaone.md): `F` = Folie, `N` = Spr
 | **Buchungsvorlauf** | wie weit im Voraus eine Kundengruppe reservieren darf | Vorlaufzeit, Buchungsfenster | | `F5` | nein |
 | **Kontingent** | für eine Kundengruppe reservierte Zeitfenster (z. B. Vereine Mo–Do 18–21 Uhr) | Blockzeit | Hypothese H-07 | `A` | nein |
 | **Primetime** | stark nachgefragte Zeitfenster (abends, Wochenende) | Hauptzeit, Spitzenzeit | genaue Zeiten offen | `A` | nein |
-| **Sperrzeit** | Zeitraum, in dem eine Anlage nicht reservierbar ist (Unterhalt, Turnier, Umbau, Wetter) | Blockierung | | `A` | nein |
-| **Auslastung** | Anteil der reservierten Zeit an der verfügbaren Öffnungszeit einer Anlage | Belegungsquote | Messgrösse für GZ-1 | `F4` + `A` | nein |
+| **Sperrzeit** | Zeitraum, in dem eine Anlage nicht reservierbar ist (Unterhalt, Turnier, Umbau, Wetter) | Sperrung, Blockierung | | `A` | nein |
+| **Auslastung** | Anteil der reservierten Zeit an der reservierbaren Zeit einer Anlage (Öffnungszeit ohne Sperrzeiten) | Belegungsquote | Messgrösse für GZ-1 | `F4` + `A` | nein |
 | **Benachrichtigung** | Nachricht des Systems an Kunden oder Mitarbeitende (Bestätigung, Erinnerung, Wartelisten-Info, Änderung) | Information, Notification | Kanal offen (E-Mail/SMS) | `F5` | nein |
 | **Padel** | Rückschlagspiel im Doppel auf einem umwandeten Platz; wird bei ArenaOne angeboten | Padel-Tennis | | `F2` | – (allgemein) |
 
