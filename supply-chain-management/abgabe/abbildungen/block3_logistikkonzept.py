@@ -32,7 +32,7 @@ def block(x, y, w, h, titel, zeilen, fill, stroke, titelfarbe="#1b1b1b"):
 # Dach: Leitbild und Ziele
 teile.append(f'<polygon points="60,230 700,40 1340,230" fill="{BLAU}"/>')
 text(700, 135, "Leitbild «Fluss statt Bestand»", 26, "white", "bold")
-text(700, 170, "Bestandspotenzial 30–40 %  ·  Liefertreue ≥ 95 %  ·  Lieferzeit auf Wettbewerbsniveau", 16, "white")
+text(700, 170, "Bestandspotenzial 30–41 %  ·  Liefertreue ≥ 95 %  ·  Lieferzeit auf Wettbewerbsniveau", 16, "white")
 text(700, 198, "Kosten und Personal senken durch Automatisierung und Make-or-Buy", 16, "white")
 
 # Säulen
