@@ -36,14 +36,14 @@
 }
 
 .playing-card:hover {
-  border-color: #4f46e5;
+  border: 2px solid #4f46e5;
 }
 
 /* position: relative mit top schiebt die gewählte Karte 8 px nach oben */
 .playing-card--selected {
   position: relative;
   top: -8px;
-  border-color: #4f46e5;
+  border: 2px solid #4f46e5;
   background-color: #4f46e5;
   color: #ffffff;
 }

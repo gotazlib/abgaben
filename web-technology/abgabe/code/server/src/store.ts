@@ -1,195 +1,77 @@
-// Speicher aller Sessions im Arbeitsspeicher (ein Array) und die Funktionen, die ihn ändern.
-// Benutzt von routes/sessions.ts (Routen) und index.ts (Aufräum-Timer).
-// Diese Datei kennt Express nicht. Nach einem Neustart des Servers sind alle Daten weg.
+import type { Participant, Session } from './types.ts'
 
-import { randomUUID } from 'node:crypto'
-import type {
-  CardValue,
-  DeckType,
-  Participant,
-  SessionState,
-  SessionSummary,
-} from './types.ts'
-import { PARTICIPANT_TIMEOUT_MS } from './config.ts'
+// All sessions in memory. Key = session ID.
+// Everything is gone after a server restart.
+const sessions = new Map<string, Session>()
 
-// Teilnehmer, wie der Server ihn speichert: anders als der öffentliche Type `Participant`
-// mit der echten Stimme und dem Zeitpunkt der letzten Anfrage (Heartbeat).
-export type StoredParticipant = {
-  id: string
-  name: string
-  vote: CardValue | null
-  // Zeitpunkt in Millisekunden (Date.now())
-  lastSeen: number
-}
-
-export type Session = {
-  id: string
-  deck: DeckType
-  revealed: boolean
-  participants: StoredParticipant[]
-}
-
-// Alle Sessions, die älteste zuerst. let, weil deleteSession() ein neues Array zuweist.
-let sessions: Session[] = []
-
-// Wandelt eine Session in das um, was der Client sehen darf (F23: Stimmen verdeckt).
-// Vor dem Aufdecken wird pro Person nur `hasVoted` geschickt, der Wert bleibt null.
-// Ausnahme: die eigene Stimme der fragenden Person (viewerId). Der Client braucht sie,
-// um die gewählte Karte zu markieren, und für diese Person ist sie kein Geheimnis.
-export function toSessionState(
-  session: Session,
-  viewerId: string | null,
-): SessionState {
-  const participants: Participant[] = []
-  for (const participant of session.participants) {
-    let vote: CardValue | null = null
-    if (session.revealed || participant.id === viewerId) {
-      vote = participant.vote
-    }
-    participants.push({
-      id: participant.id,
-      name: participant.name,
-      hasVoted: participant.vote !== null,
-      vote,
-    })
-  }
-  return {
-    id: session.id,
-    deck: session.deck,
-    revealed: session.revealed,
-    participants,
-  }
-}
-
-export function listSessions(): SessionSummary[] {
-  const summaries: SessionSummary[] = []
-  for (const session of sessions) {
-    summaries.push({
-      id: session.id,
-      participantCount: session.participants.length,
-    })
-  }
-  return summaries
+export function listSessions(): Session[] {
+  const allSessions = Array.from(sessions.values())
+  return allSessions
 }
 
 export function createSession(): Session {
-  // 6 Zeichen lassen sich in der Liste gut lesen und vorlesen. Weil sich eine so kurze ID
-  // wiederholen kann, wird so lange neu gewürfelt, bis sie noch frei ist.
-  let id = randomUUID().slice(0, 6)
-  while (getSession(id) !== undefined) {
-    id = randomUUID().slice(0, 6)
-  }
-
   const session: Session = {
-    id,
+    id: crypto.randomUUID(),
     deck: 'fibonacci',
     revealed: false,
     participants: [],
   }
-  sessions.push(session)
+  sessions.set(session.id, session)
   return session
 }
 
-// undefined, wenn es die Session nicht gibt
-export function getSession(sessionId: string): Session | undefined {
-  return sessions.find((session) => session.id === sessionId)
+export function findSession(id: string): Session | undefined {
+  return sessions.get(id)
 }
 
-export function deleteSession(sessionId: string): void {
-  sessions = sessions.filter((session) => session.id !== sessionId)
+export function deleteSession(id: string): boolean {
+  const wasDeleted = sessions.delete(id)
+  return wasDeleted
 }
 
-// undefined, wenn die Person nicht (mehr) in der Session ist
-export function findParticipant(
-  session: Session,
-  participantId: string,
-): StoredParticipant | undefined {
-  return session.participants.find(
-    (participant) => participant.id === participantId,
-  )
-}
-
-export function addParticipant(
-  session: Session,
-  name: string,
-): StoredParticipant {
-  const participant: StoredParticipant = {
-    id: randomUUID(),
+export function addParticipant(session: Session, name: string): Participant {
+  const participant: Participant = {
+    id: crypto.randomUUID(),
     name,
     vote: null,
-    lastSeen: Date.now(),
   }
   session.participants.push(participant)
   return participant
 }
 
-export function removeParticipant(
+export function findParticipant(
   session: Session,
   participantId: string,
-): void {
-  session.participants = session.participants.filter(
-    (participant) => participant.id !== participantId,
-  )
-  // Vielleicht war die Person, die gegangen ist, die letzte ohne Stimme
-  revealIfEveryoneVoted(session)
+): Participant | undefined {
+  const participant = session.participants.find((p) => p.id === participantId)
+  return participant
 }
 
-// Strategie gegen Karteileichen (Tab geschlossen, Netz weg, ...):
-// Beim Schliessen eines Tabs kommt nicht sicher ein "Verlassen"-Request an. Darum fragt
-// jeder Tisch die Session regelmässig ab, und jede Abfrage zählt als Lebenszeichen
-// (lastSeen). index.ts ruft diese Funktion alle paar Sekunden auf und entfernt alle,
-// die sich zu lange nicht gemeldet haben. Leere Sessions bleiben: die löschen die Benutzer.
-export function removeInactiveParticipants(): void {
-  const now = Date.now()
-  for (const session of sessions) {
-    const inactiveParticipants = session.participants.filter(
-      (participant) => now - participant.lastSeen > PARTICIPANT_TIMEOUT_MS,
-    )
-    for (const participant of inactiveParticipants) {
-      removeParticipant(session, participant.id)
-    }
-  }
-}
-
-// value = null zieht die Stimme zurück
-export function castVote(
+// The name is the key for joining: same name = same seat.
+// The comparison is exact (case-sensitive); surrounding whitespace
+// has already been trimmed.
+export function findParticipantByName(
   session: Session,
-  participant: StoredParticipant,
-  value: CardValue | null,
-): void {
-  participant.vote = value
-  revealIfEveryoneVoted(session)
+  name: string,
+): Participant | undefined {
+  const participant = session.participants.find((p) => p.name === name)
+  return participant
 }
 
-// Automatisch aufdecken: Haben alle gewählt, gibt es nichts mehr zu warten
-function revealIfEveryoneVoted(session: Session): void {
-  if (session.participants.length === 0) {
-    return
-  }
-  for (const participant of session.participants) {
-    if (participant.vote === null) {
-      return
-    }
-  }
-  session.revealed = true
-}
-
-export function revealCards(session: Session): void {
-  session.revealed = true
-}
-
-export function resetRound(session: Session): void {
-  session.revealed = false
+export function clearVotes(session: Session): void {
   for (const participant of session.participants) {
     participant.vote = null
   }
 }
 
-export function changeDeck(session: Session, deck: DeckType): void {
-  if (session.deck === deck) {
-    return
+export function removeParticipant(
+  session: Session,
+  participantId: string,
+): boolean {
+  const index = session.participants.findIndex((p) => p.id === participantId)
+  if (index === -1) {
+    return false
   }
-  session.deck = deck
-  // Stimmen aus dem alten Deck passen nicht ins neue, darum beginnt eine neue Runde
-  resetRound(session)
+  session.participants.splice(index, 1)
+  return true
 }

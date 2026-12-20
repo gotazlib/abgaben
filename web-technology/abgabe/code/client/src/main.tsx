@@ -1,8 +1,5 @@
 // Startpunkt der React-App (aus der Projektvorlage): hängt die App in das <div id="root">
-// von index.html.
-
-// index.css zuerst: Die Styles der Komponenten kommen danach und gewinnen bei gleich
-// starken Regeln (z. B. macht SessionListItem.css den Button «Löschen» rot).
+// von index.html. index.css zuerst, damit die Styles der Komponenten danach gewinnen.
 import './index.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

@@ -46,15 +46,13 @@ p {
 
 /* Formularelemente übernehmen sonst nicht die Schrift der Seite */
 button,
-input,
-select {
+input {
   font: inherit;
 }
 
 /* Sichtbarer Rahmen für Benutzer, die mit der Tastatur arbeiten */
 button:focus,
-input:focus,
-select:focus {
+input:focus {
   outline: 3px solid #4f46e5;
   outline-offset: 2px;
 }
@@ -82,7 +80,7 @@ select:focus {
 }
 
 .button:hover {
-  border-color: #4338ca;
+  border: 2px solid #4338ca;
   background-color: #4338ca;
 }
 
@@ -101,4 +99,29 @@ select:focus {
 .button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+/* ---------- Eingabefeld (Input.tsx aus den Helpern des Dozenten) ---------- */
+
+.input {
+  width: 100%;
+  padding: 8px 16px;
+  color: #1f2333;
+  background-color: #ffffff;
+  border: 1px solid #dde0e8;
+  border-radius: 6px;
+}
+
+/* ---------- Roter Button «Löschen» (HomePage.tsx) ---------- */
+
+.button--danger {
+  color: #b91c1c;
+  background-color: #ffffff;
+  border: 2px solid #fecaca;
+}
+
+.button--danger:hover {
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border: 2px solid #b91c1c;
 }

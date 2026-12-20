@@ -1,15 +1,20 @@
-// Die eigenen Handkarten unten am Tisch. Benutzt von PokerRoom.
-// Hat keinen eigenen State: Welche Karte gewählt ist, kommt per Props vom Server-Zustand.
-import { DECKS } from '../utils/poker.ts'
-import type { CardValue, DeckType } from '../types/poker.ts'
+// Die eigenen Handkarten unten am Tisch. Benutzt von PokerTablePage.
+// Welche Karte markiert ist, bestimmt PokerTablePage (Props).
+import type { DeckId } from '../types/api.ts'
 import './CardDeck.css'
 
+// Gleiche Karten wie auf dem Server (server/src/decks.ts). Andere Karten lehnt er mit 400 ab.
+const CARDS: Record<DeckId, string[]> = {
+  fibonacci: ['0', '1', '2', '3', '5', '8', '13', '21', '?'],
+  tshirt: ['XS', 'S', 'M', 'L', 'XL'],
+}
+
 type Props = {
-  deck: DeckType
-  // Eigene Stimme, null = keine Karte gewählt
-  selected: CardValue | null
+  deck: DeckId
+  // Eigene Karte, null = keine markiert
+  selected: string | null
   disabled: boolean
-  onCardClick: (value: CardValue) => void
+  onCardClick: (card: string) => void
 }
 
 export function CardDeck({ deck, selected, disabled, onCardClick }: Props) {
@@ -17,20 +22,19 @@ export function CardDeck({ deck, selected, disabled, onCardClick }: Props) {
     <section className="card-deck">
       <h2 className="card-deck__title">Deine Karten</h2>
       <div className="card-deck__cards">
-        {DECKS[deck].cards.map((value) => (
-          // Ein echter <button>: geht auch mit der Tastatur
+        {CARDS[deck].map((card) => (
           <button
-            key={value}
+            key={card}
             type="button"
             className={
-              value === selected
+              card === selected
                 ? 'playing-card playing-card--selected'
                 : 'playing-card'
             }
             disabled={disabled}
-            onClick={() => onCardClick(value)}
+            onClick={() => onCardClick(card)}
           >
-            {value}
+            {card}
           </button>
         ))}
       </div>

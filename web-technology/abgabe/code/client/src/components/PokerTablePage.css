@@ -1,0 +1,73 @@
+/* Pokertisch (PokerTablePage.tsx).
+   Handy: alle Plätze untereinander, darunter der grüne Tisch.
+   Ab 768 px: Plätze nebeneinander über einem ovalen Tisch. */
+
+.poker-table-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.poker-table-page > * {
+  margin: 0;
+}
+
+.poker-table-page__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.poker-table-page__seats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.poker-table-page__felt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 16px;
+  border: 8px solid #7c4a2d;
+  border-radius: 12px;
+  background-color: #1f7a50;
+  color: #ffffff;
+  text-align: center;
+}
+
+.poker-table-page__felt p {
+  margin: 0;
+}
+
+/* Buttons «Karten aufdecken» und «Neue Runde» */
+.poker-table-page__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media (min-width: 768px) {
+  .poker-table-page__seats {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .poker-table-page__felt {
+    min-height: 208px;
+    justify-content: center;
+    margin: 0 40px;
+    padding: 24px 40px;
+    border: 12px solid #7c4a2d;
+    /* sehr grosser Radius: aus dem Rechteck wird ein Oval */
+    border-radius: 999px;
+  }
+}

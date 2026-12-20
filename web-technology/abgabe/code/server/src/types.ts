@@ -1,51 +1,43 @@
-// Types des Servers: wie er Sessions speichert und was er an den Client schickt.
-// Der Client hat dieselben Types für die Antworten in client/src/types/poker.ts.
+// Domain types: how the server stores the data.
 
-export type DeckType = 'fibonacci' | 'tshirt'
+export type DeckId = 'fibonacci' | 'tshirt'
 
-export type CardValue = string
-
-// Teilnehmer, wie der Client ihn sieht. Vor dem Aufdecken ist vote immer null,
-// ausser bei der eigenen Stimme.
-export type Participant = {
+export interface Participant {
   id: string
   name: string
-  hasVoted: boolean
-  vote: CardValue | null
+  // null = not voted yet
+  vote: string | null
 }
 
-export type SessionState = {
+export interface Session {
   id: string
-  deck: DeckType
+  deck: DeckId
   revealed: boolean
   participants: Participant[]
 }
 
-// Ein Eintrag in der Session-Liste auf der Home-Seite
-export type SessionSummary = {
+// Response types (DTOs): how the client sees the data.
+
+export interface SessionSummary {
   id: string
   participantCount: number
 }
 
-// Bodies der REST-API (nur die mit eigener Form; sonst wird SessionState geschickt)
-
-export type CreateSessionResponse = {
+export interface ParticipantView {
   id: string
-}
-
-export type JoinSessionRequest = {
   name: string
+  hasVoted: boolean
+  // Always null until the round is revealed (see views.ts)
+  vote: string | null
 }
 
-export type JoinSessionResponse = {
-  participantId: string
+export interface SessionView {
+  id: string
+  deck: DeckId
+  revealed: boolean
+  participants: ParticipantView[]
 }
 
-export type CastVoteRequest = {
-  // null zieht die Stimme zurück
-  value: CardValue | null
-}
-
-export type ChangeDeckRequest = {
-  deck: DeckType
+export interface ErrorResponse {
+  error: string
 }

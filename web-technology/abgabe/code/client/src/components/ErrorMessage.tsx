@@ -1,4 +1,4 @@
-// Rote Fehlermeldung. Benutzt von der Startseite und vom Pokertisch.
+// Rote Fehlermeldung. Benutzt von HomePage und PokerTablePage.
 import './ErrorMessage.css'
 
 type Props = {

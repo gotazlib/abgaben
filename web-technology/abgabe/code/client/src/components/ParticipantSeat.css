@@ -14,7 +14,7 @@
 }
 
 .seat--own {
-  border-color: #4f46e5;
+  border: 2px solid #4f46e5;
 }
 
 /* Die kleine Karte am Platz: leer (gestrichelt), verdeckt (Rückseite) oder aufgedeckt (Wert) */

@@ -1,72 +1,39 @@
-// Ergebnis nach dem Aufdecken: Durchschnitt, Anzahl Stimmen, Konsens. Benutzt von PokerRoom.
-// Wird bei jedem Rendern aus den aufgedeckten Stimmen berechnet und nicht in einem State
-// gehalten, denn es wäre nur eine Kopie dessen, was der Server schon schickt (T13).
-import { computeResult } from '../utils/poker.ts'
-import type { CardValue, DeckType, Participant } from '../types/poker.ts'
+// Ergebnis nach dem Aufdecken: Konsens, Durchschnitt und Anzahl Stimmen. Benutzt von
+// PokerTablePage. Zeigt nur an, gerechnet wird in logic/estimate.ts. Das passiert bei jedem
+// Rendern neu (kein eigener State), der Server liefert nur die Karten.
+import type { DeckId, ParticipantView } from '../types/api.ts'
+import { calculateEstimate } from '../logic/estimate.ts'
 import './RoundResult.css'
 
 type Props = {
-  participants: Participant[]
-  deck: DeckType
+  participants: ParticipantView[]
+  deck: DeckId
 }
 
 export function RoundResult({ participants, deck }: Props) {
-  // Stimmen einsammeln; wer nicht gewählt hat, zählt nicht
-  const votes: CardValue[] = []
-  let skippedCount = 0
-  for (const participant of participants) {
-    if (participant.vote !== null) {
-      votes.push(participant.vote)
-      if (participant.vote === '?' || participant.vote === '☕') {
-        skippedCount = skippedCount + 1
-      }
-    }
-  }
-  const result = computeResult(votes, deck)
-
-  // Ohne Karte mit Zahlenwert gibt es keinen Durchschnitt, dann zeigen wir einen Strich
-  let averageText = '–'
-  if (result.averageLabel !== null) {
-    averageText = result.averageLabel
-  }
-
-  let skippedText = skippedCount + ' Stimmen mit «?» oder «☕» zählen'
-  if (skippedCount === 1) {
-    skippedText = '1 Stimme mit «?» oder «☕» zählt'
-  }
+  const { votes, numbers, consensus, averageText, tshirtNote } =
+    calculateEstimate(participants, deck)
 
   return (
     <div className="round-result">
-      {result.consensus && (
+      {consensus && (
         <p className="round-result__consensus">
           Konsens! Alle haben {votes[0]} gewählt.
         </p>
       )}
-      <dl className="round-result__figures">
-        <div>
-          <dt>Durchschnitt</dt>
-          <dd className="round-result__average">{averageText}</dd>
+      <div className="round-result__figures">
+        <div className="round-result__figure">
+          <span className="round-result__label">Durchschnitt</span>
+          <span className="round-result__average">{averageText}</span>
         </div>
-        <div>
-          <dt>Stimmen</dt>
-          <dd>{result.voteCount}</dd>
+        <div className="round-result__figure">
+          <span className="round-result__label">Stimmen</span>
+          <span className="round-result__count">{votes.length}</span>
         </div>
-      </dl>
-      {deck === 'tshirt' && result.average !== null && (
-        <p className="round-result__note">
-          Grössen als Zahlen (XS=1, S=2, M=3, L=5, XL=8): Durchschnitt{' '}
-          {result.average}, die nächste Grösse ist {result.averageLabel}.
-        </p>
-      )}
-      {result.average === null && result.voteCount > 0 && (
-        <p className="round-result__note">
-          Kein Durchschnitt: Es gibt keine Karte mit Zahlenwert.
-        </p>
-      )}
-      {skippedCount > 0 && (
-        <p className="round-result__note">
-          {skippedText} nicht zum Durchschnitt.
-        </p>
+      </div>
+      {tshirtNote !== '' && <p className="round-result__note">{tshirtNote}</p>}
+      {votes.length > numbers.length && (
+        <p className="round-result__note">«?» zählt nicht zum Durchschnitt.</p>
       )}
     </div>
   )

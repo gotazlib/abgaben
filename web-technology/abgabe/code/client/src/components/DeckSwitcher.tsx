@@ -1,46 +1,42 @@
-// Auswahl des Decks (Fibonacci, T-Shirt). Benutzt von PokerRoom.
-// Jeder am Tisch darf wechseln; das Deck ist Server-Zustand und gilt für alle.
-import { DECK_TYPES, DECKS } from '../utils/poker.ts'
-import type { DeckType } from '../types/poker.ts'
-import type { ChangeEvent } from 'react'
+// Wahl des Decks (Fibonacci oder T-Shirt). Benutzt von PokerTablePage.
+// Das Deck gilt für alle am Tisch; ein Wechsel startet auf dem Server eine neue Runde.
+import type { DeckId } from '../types/api.ts'
 import './DeckSwitcher.css'
 
 type Props = {
-  deck: DeckType
+  deck: DeckId
   disabled: boolean
-  onChange: (deck: DeckType) => void
+  onChange: (deck: DeckId) => void
 }
 
 export function DeckSwitcher({ deck, disabled, onChange }: Props) {
-  // onChange vom <select> kommt nur, wenn ein anderes Deck gewählt wurde
-  function updateDeck(event: ChangeEvent<HTMLSelectElement>) {
-    // event.target.value ist ein string. Wir suchen den passenden DeckType aus der Liste,
-    // so weiss TypeScript, dass es wirklich ein Deck ist.
-    for (const deckType of DECK_TYPES) {
-      if (deckType === event.target.value) {
-        onChange(deckType)
-      }
+  // Klick auf das aktive Deck schickt keinen Request
+  function choose(newDeck: DeckId) {
+    if (newDeck === deck) {
+      return
     }
+    onChange(newDeck)
   }
 
   return (
     <div className="deck-switcher">
-      <label htmlFor="deck-select" className="deck-switcher__label">
-        Deck
-      </label>
-      <select
-        id="deck-select"
-        className="deck-switcher__select"
-        value={deck}
+      <span className="deck-switcher__label">Deck</span>
+      <button
+        type="button"
+        className={deck === 'fibonacci' ? 'button' : 'button button--secondary'}
         disabled={disabled}
-        onChange={updateDeck}
+        onClick={() => choose('fibonacci')}
       >
-        {DECK_TYPES.map((deckType) => (
-          <option key={deckType} value={deckType}>
-            {DECKS[deckType].label}
-          </option>
-        ))}
-      </select>
+        Fibonacci
+      </button>
+      <button
+        type="button"
+        className={deck === 'tshirt' ? 'button' : 'button button--secondary'}
+        disabled={disabled}
+        onClick={() => choose('tshirt')}
+      >
+        T-Shirt
+      </button>
       <p className="deck-switcher__hint">
         Ein Wechsel startet für alle eine neue Runde.
       </p>

@@ -1,5 +1,5 @@
 {
-  "name": "scrum-poker-server",
+  "name": "scrum-poker-hwz-server",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -8,9 +8,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "node --watch src/index.ts",
-    "start": "node src/index.ts",
-    "build": "tsc -b",
+    "dev": "node --watch src/server.ts",
+    "start": "node src/server.ts",
+    "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -21,7 +21,7 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.2",
-    "oxlint": "^1.87.0",
+    "oxlint": "^1.89.0",
     "prettier": "^3.9.10",
     "typescript": "~6.0.3"
   }

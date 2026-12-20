@@ -1,185 +1,267 @@
-// Alle Routen unter /api/sessions (eingebunden in app.ts).
-// Jede Route liest sich von oben nach unten: Session holen → wenn es sie nicht gibt 404 →
-// Body prüfen (400) → Store ändern → mit Statuscode und JSON antworten.
-// Express gibt req.body den Typ any. Erst nach der Prüfung in validation.ts weisen wir den
-// Body einer Variable mit unserem Type zu (z. B. JoinSessionRequest), vorher nicht.
+// All routes of the Scrum Poker backend. The server is complete:
+//   - list, create, get and delete sessions
+//   - add (join) and remove (leave) participants
+//   - pick a card, reveal / new round, switch deck
+// The README lists all routes.
 
 import { Router } from 'express'
-import type {
-  CastVoteRequest,
-  ChangeDeckRequest,
-  CreateSessionResponse,
-  JoinSessionRequest,
-  JoinSessionResponse,
-} from '../types.ts'
+import type { Request, Response } from 'express'
 import {
   addParticipant,
-  castVote,
-  changeDeck,
+  clearVotes,
   createSession,
   deleteSession,
   findParticipant,
-  getSession,
+  findParticipantByName,
+  findSession,
   listSessions,
   removeParticipant,
-  resetRound,
-  revealCards,
-  toSessionState,
 } from '../store.ts'
-import { getDeckError, getJoinError, getVoteError } from '../validation.ts'
+import { DECKS, isDeckId } from '../decks.ts'
+import { toParticipantView, toSessionSummary, toSessionView } from '../views.ts'
+import type {
+  ErrorResponse,
+  ParticipantView,
+  SessionSummary,
+  SessionView,
+} from '../types.ts'
 
 export const sessionsRouter = Router()
 
-const SESSION_NOT_FOUND = 'Session nicht gefunden.'
+// Express reads path parameters as strings (Express 5 types them that way).
+// These params types tell TypeScript which parameters a route has.
+interface SessionParams {
+  sessionId: string
+}
 
-// GET /api/sessions: Liste aller Sessions für die Home-Seite
-sessionsRouter.get('/', (_req, res) => {
-  res.json(listSessions())
-})
+interface ParticipantParams extends SessionParams {
+  participantId: string
+}
 
-// POST /api/sessions: neue Session erstellen, der Server vergibt die ID
-sessionsRouter.post('/', (_req, res) => {
-  const session = createSession()
-  const body: CreateSessionResponse = { id: session.id }
-  res.status(201).json(body)
-})
+// All sessions as a summary (ID + participant count) for the home page.
+sessionsRouter.get(
+  '/sessions',
+  (_req: Request, res: Response<SessionSummary[]>) => {
+    const sessions = listSessions()
+    const summaries = sessions.map(toSessionSummary)
+    res.status(200).json(summaries)
+  },
+)
 
-// DELETE /api/sessions/:sessionId: Session löschen, auch wenn noch Leute drin sind
-sessionsRouter.delete('/:sessionId', (req, res) => {
-  const session = getSession(req.params.sessionId)
-  if (!session) {
-    res.status(404).json({ error: SESSION_NOT_FOUND })
-    return
-  }
-  deleteSession(session.id)
-  res.status(204).end()
-})
+// Create a new session. The server generates the ID, not the client.
+sessionsRouter.post(
+  '/sessions',
+  (_req: Request, res: Response<SessionView>) => {
+    const session = createSession()
+    const view = toSessionView(session)
+    res.status(201).json(view)
+  },
+)
 
-// GET /api/sessions/:sessionId?participantId=…: Zustand der Session (Polling des Tisches)
-sessionsRouter.get('/:sessionId', (req, res) => {
-  const session = getSession(req.params.sessionId)
-  if (!session) {
-    res.status(404).json({ error: SESSION_NOT_FOUND })
-    return
-  }
-
-  let viewerId: string | null = null
-  if (typeof req.query.participantId === 'string') {
-    viewerId = req.query.participantId
-  }
-
-  // Heartbeat: Jede Abfrage mit participantId beweist, dass der Tab noch offen ist
-  // (siehe removeInactiveParticipants im Store). Eine unbekannte ID ist kein Fehler:
-  // Der Client sieht in der Liste selbst, dass er nicht mehr dabei ist.
-  if (viewerId !== null) {
-    const participant = findParticipant(session, viewerId)
-    if (participant) {
-      participant.lastSeen = Date.now()
-    }
-  }
-  res.json(toSessionState(session, viewerId))
-})
-
-// POST /api/sessions/:sessionId/participants: beitreten, der Server vergibt die participantId
-sessionsRouter.post('/:sessionId/participants', (req, res) => {
-  const session = getSession(req.params.sessionId)
-  if (!session) {
-    res.status(404).json({ error: SESSION_NOT_FOUND })
-    return
-  }
-  const error = getJoinError(req.body)
-  if (error !== null) {
-    res.status(400).json({ error })
-    return
-  }
-  // Ab hier ist der Body geprüft und hat die erwartete Form
-  const joinRequest: JoinSessionRequest = req.body
-
-  const participant = addParticipant(session, joinRequest.name.trim())
-  const body: JoinSessionResponse = { participantId: participant.id }
-  res.status(201).json(body)
-})
-
-// DELETE /api/sessions/:sessionId/participants/:participantId: Session verlassen
-sessionsRouter.delete('/:sessionId/participants/:participantId', (req, res) => {
-  const session = getSession(req.params.sessionId)
-  if (!session) {
-    res.status(404).json({ error: SESSION_NOT_FOUND })
-    return
-  }
-  // Idempotent: Zweimal verlassen (oder nach dem Timeout) ist kein Fehler
-  removeParticipant(session, req.params.participantId)
-  res.status(204).end()
-})
-
-// PUT /api/sessions/:sessionId/participants/:participantId/vote: Karte wählen oder zurückziehen
-sessionsRouter.put(
-  '/:sessionId/participants/:participantId/vote',
-  (req, res) => {
-    const session = getSession(req.params.sessionId)
+// Get one session. The frontend requests this regularly (polling).
+sessionsRouter.get(
+  '/sessions/:sessionId',
+  (req: Request<SessionParams>, res: Response<SessionView | ErrorResponse>) => {
+    const session = findSession(req.params.sessionId)
     if (!session) {
-      res.status(404).json({ error: SESSION_NOT_FOUND })
+      res.status(404).json({ error: 'Session not found.' })
+      return
+    }
+    const view = toSessionView(session)
+    res.status(200).json(view)
+  },
+)
+
+// Delete a session, even if participants are still in it.
+// 204 = success without a response body.
+sessionsRouter.delete(
+  '/sessions/:sessionId',
+  // On success (204) there is no body, so only the error type appears.
+  (req: Request<SessionParams>, res: Response<ErrorResponse>) => {
+    const wasDeleted = deleteSession(req.params.sessionId)
+    if (!wasDeleted) {
+      res.status(404).json({ error: 'Session not found.' })
+      return
+    }
+    res.status(204).end()
+  },
+)
+
+// Reads a field from an unknown body. Returns undefined if the field is missing.
+function readField(body: unknown, field: string): unknown {
+  const isObject = typeof body === 'object' && body !== null
+  if (!isObject || !(field in body)) {
+    return undefined
+  }
+  const value: unknown = (body as Record<string, unknown>)[field]
+  return value
+}
+
+// A participant joins a session. The body is `unknown`: we do not know what
+// the client actually sent, so we check it step by step.
+sessionsRouter.post(
+  '/sessions/:sessionId/participants',
+  (
+    req: Request<SessionParams>,
+    res: Response<ParticipantView | ErrorResponse>,
+  ) => {
+    const session = findSession(req.params.sessionId)
+    if (!session) {
+      res.status(404).json({ error: 'Session not found.' })
+      return
+    }
+
+    const body: unknown = req.body
+    const hasNameField =
+      typeof body === 'object' && body !== null && 'name' in body
+    if (!hasNameField) {
+      res.status(400).json({ error: 'The name is missing.' })
+      return
+    }
+    const rawName: unknown = body.name
+    if (typeof rawName !== 'string') {
+      res.status(400).json({ error: 'The name must be a string.' })
+      return
+    }
+    const name = rawName.trim()
+    if (name === '') {
+      res.status(400).json({ error: 'The name must not be empty.' })
+      return
+    }
+
+    // Joining is idempotent: if someone with this name already sits at the table,
+    // the client gets exactly that participant back (200) instead of a new one.
+    // This prevents duplicates when someone joins twice or reloads.
+    const existing = findParticipantByName(session, name)
+    if (existing) {
+      const existingView = toParticipantView(existing, session.revealed)
+      res.status(200).json(existingView)
+      return
+    }
+
+    // Mutating server state directly is fine here (push, splice, ...).
+    // React state, however, must NEVER be mutated; always create new copies there.
+    const participant = addParticipant(session, name)
+    const view = toParticipantView(participant, session.revealed)
+    res.status(201).json(view)
+  },
+)
+
+// A participant leaves a session.
+sessionsRouter.delete(
+  '/sessions/:sessionId/participants/:participantId',
+  // On success (204) there is no body, so only the error type appears.
+  (req: Request<ParticipantParams>, res: Response<ErrorResponse>) => {
+    const session = findSession(req.params.sessionId)
+    if (!session) {
+      res.status(404).json({ error: 'Session not found.' })
+      return
+    }
+    const wasRemoved = removeParticipant(session, req.params.participantId)
+    if (!wasRemoved) {
+      res.status(404).json({ error: 'Participant not found.' })
+      return
+    }
+    res.status(204).end()
+  },
+)
+
+// Pick, change or retract a card. Body: { "vote": "5" } or { "vote": null }.
+// PUT, because the client replaces the whole value of the "vote" resource.
+// Sending the same card twice changes nothing (idempotent).
+sessionsRouter.put(
+  '/sessions/:sessionId/participants/:participantId/vote',
+  (
+    req: Request<ParticipantParams>,
+    res: Response<ParticipantView | ErrorResponse>,
+  ) => {
+    const session = findSession(req.params.sessionId)
+    if (!session) {
+      res.status(404).json({ error: 'Session not found.' })
       return
     }
     const participant = findParticipant(session, req.params.participantId)
     if (!participant) {
-      res.status(404).json({ error: 'Teilnehmer nicht gefunden.' })
+      res.status(404).json({ error: 'Participant not found.' })
       return
     }
-    // 409 Conflict: Die Anfrage passt nicht zum aktuellen Zustand der Runde
+    // 409 Conflict: the request is valid but does not fit the current state.
     if (session.revealed) {
-      res.status(409).json({ error: 'Die Karten sind schon aufgedeckt.' })
+      res
+        .status(409)
+        .json({ error: 'The cards are revealed. Start a new round.' })
       return
     }
-    const error = getVoteError(req.body, session.deck)
-    if (error !== null) {
-      res.status(400).json({ error })
-      return
-    }
-    const voteRequest: CastVoteRequest = req.body
 
-    castVote(session, participant, voteRequest.value)
-    // Die Antwort zeigt der wählenden Person ihre eigene Stimme, die der anderen nicht
-    res.json(toSessionState(session, participant.id))
+    const vote = readField(req.body, 'vote')
+    if (vote === null) {
+      participant.vote = null
+      const retractedView = toParticipantView(participant, session.revealed)
+      res.status(200).json(retractedView)
+      return
+    }
+    if (typeof vote !== 'string') {
+      res.status(400).json({ error: 'The card must be a string or null.' })
+      return
+    }
+    const cards = DECKS[session.deck]
+    if (!cards.includes(vote)) {
+      res.status(400).json({ error: 'This card is not in the deck.' })
+      return
+    }
+
+    participant.vote = vote
+    const view = toParticipantView(participant, session.revealed)
+    res.status(200).json(view)
   },
 )
 
-// PUT /api/sessions/:sessionId/deck: Deck wechseln (startet eine neue Runde)
-sessionsRouter.put('/:sessionId/deck', (req, res) => {
-  const session = getSession(req.params.sessionId)
-  if (!session) {
-    res.status(404).json({ error: SESSION_NOT_FOUND })
-    return
-  }
-  const error = getDeckError(req.body)
-  if (error !== null) {
-    res.status(400).json({ error })
-    return
-  }
-  const deckRequest: ChangeDeckRequest = req.body
+// Reveal or start a new round. Body: { "revealed": true } or { "revealed": false }.
+// false starts a new round: all votes are cleared.
+sessionsRouter.put(
+  '/sessions/:sessionId/revealed',
+  (req: Request<SessionParams>, res: Response<SessionView | ErrorResponse>) => {
+    const session = findSession(req.params.sessionId)
+    if (!session) {
+      res.status(404).json({ error: 'Session not found.' })
+      return
+    }
+    const revealed = readField(req.body, 'revealed')
+    if (typeof revealed !== 'boolean') {
+      res.status(400).json({ error: 'revealed must be true or false.' })
+      return
+    }
 
-  changeDeck(session, deckRequest.deck)
-  res.json(toSessionState(session, null))
-})
+    session.revealed = revealed
+    if (!revealed) {
+      clearVotes(session)
+    }
+    const view = toSessionView(session)
+    res.status(200).json(view)
+  },
+)
 
-// POST /api/sessions/:sessionId/reveal: Karten für alle aufdecken
-sessionsRouter.post('/:sessionId/reveal', (req, res) => {
-  const session = getSession(req.params.sessionId)
-  if (!session) {
-    res.status(404).json({ error: SESSION_NOT_FOUND })
-    return
-  }
-  revealCards(session)
-  res.json(toSessionState(session, null))
-})
+// Switch the deck. Body: { "deck": "tshirt" }.
+// Old votes do not fit the new deck ('8' does not exist for T-shirts),
+// so a switch always starts a new, hidden round.
+sessionsRouter.put(
+  '/sessions/:sessionId/deck',
+  (req: Request<SessionParams>, res: Response<SessionView | ErrorResponse>) => {
+    const session = findSession(req.params.sessionId)
+    if (!session) {
+      res.status(404).json({ error: 'Session not found.' })
+      return
+    }
+    const deck = readField(req.body, 'deck')
+    if (!isDeckId(deck)) {
+      res.status(400).json({ error: 'Unknown deck.' })
+      return
+    }
 
-// POST /api/sessions/:sessionId/reset: neue Runde, alle Stimmen löschen
-sessionsRouter.post('/:sessionId/reset', (req, res) => {
-  const session = getSession(req.params.sessionId)
-  if (!session) {
-    res.status(404).json({ error: SESSION_NOT_FOUND })
-    return
-  }
-  resetRound(session)
-  res.json(toSessionState(session, null))
-})
+    session.deck = deck
+    session.revealed = false
+    clearVotes(session)
+    const view = toSessionView(session)
+    res.status(200).json(view)
+  },
+)

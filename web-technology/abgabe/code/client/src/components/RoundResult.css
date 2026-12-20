@@ -21,21 +21,26 @@
 .round-result__figures {
   display: flex;
   gap: 40px;
-  margin: 0;
 }
 
-.round-result__figures dt {
+/* Beschriftung oben, Wert darunter */
+.round-result__figure {
+  display: flex;
+  flex-direction: column;
+}
+
+.round-result__label {
   font-size: 14px;
 }
 
-.round-result__figures dd {
-  margin: 0;
-  font-size: 24px;
+.round-result__average {
+  font-size: 36px;
   font-weight: 700;
 }
 
-.round-result__figures .round-result__average {
-  font-size: 36px;
+.round-result__count {
+  font-size: 24px;
+  font-weight: 700;
 }
 
 .round-result__note {
