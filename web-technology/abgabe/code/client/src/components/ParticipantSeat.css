@@ -1,5 +1,6 @@
 /* Ein Platz am Tisch (ParticipantSeat.tsx).
-   Handy: eine Zeile pro Person (Karte links, Name rechts). Ab 768 px: Karte über dem Namen. */
+   Handy: eine Zeile pro Person (Karte links, Name rechts). Ab 768 px: grössere Karte über dem Namen,
+   nur der eigene Platz bleibt weiss hinterlegt. */
 
 .seat {
   display: flex;
@@ -10,11 +11,10 @@
   border: 2px solid transparent;
   border-radius: 12px;
   background-color: #ffffff;
-  box-shadow: 0 1px 4px #d9dce4;
 }
 
 .seat--own {
-  border: 2px solid #4f46e5;
+  border: 2px solid #17233c;
 }
 
 /* Die kleine Karte am Platz: leer (gestrichelt), verdeckt (Rückseite) oder aufgedeckt (Wert) */
@@ -29,21 +29,20 @@
 }
 
 .seat__card--empty {
-  border: 2px dashed #dde0e8;
+  border: 2px dashed #8791a8;
 }
 
 .seat__card--covered {
   border: 3px solid #ffffff;
-  background-color: #4f46e5;
-  box-shadow: 0 0 0 1px #4f46e5;
+  background-color: #2350dc;
+  box-shadow: 0 0 0 2px #2350dc;
 }
 
 .seat__card--revealed {
-  border: 2px solid #4f46e5;
+  border: 2px solid #17233c;
   background-color: #ffffff;
-  color: #4f46e5;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .seat__name {
@@ -57,10 +56,9 @@
 }
 
 .seat__badge {
-  padding: 0 4px;
+  padding: 0 6px;
   border-radius: 6px;
-  background-color: #4f46e5;
-  color: #ffffff;
+  background-color: #ffd23f;
   font-size: 12px;
 }
 
@@ -68,12 +66,22 @@
   .seat {
     width: 120px;
     flex-direction: column;
-    gap: 4px;
+    gap: 8px;
+    background-color: #edf1f8;
+  }
+
+  .seat--own {
+    background-color: #ffffff;
   }
 
   .seat__card {
-    width: 44px;
-    height: 64px;
+    width: 60px;
+    height: 84px;
+    border-radius: 8px;
+  }
+
+  .seat__card--revealed {
+    font-size: 30px;
   }
 
   .seat__name {

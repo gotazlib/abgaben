@@ -10,12 +10,11 @@
 /* Konsens hervorheben (F26) */
 .round-result__consensus {
   padding: 8px 16px;
-  border: 2px solid #fde047;
-  border-radius: 6px;
-  background-color: #fef9c3;
-  color: #713f12;
-  font-size: 18px;
-  font-weight: 700;
+  border-radius: 8px;
+  background-color: #ffd23f;
+  color: #17233c;
+  font-size: 20px;
+  font-weight: 800;
 }
 
 .round-result__figures {
@@ -34,13 +33,15 @@
 }
 
 .round-result__average {
-  font-size: 36px;
-  font-weight: 700;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.1;
 }
 
 .round-result__count {
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.1;
 }
 
 .round-result__note {

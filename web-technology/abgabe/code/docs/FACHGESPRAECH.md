@@ -106,8 +106,10 @@ not found.»: Alle am Tisch sehen die Meldung und «Zurück zur Übersicht»
 (`PokerTablePage.tsx:64-84`). Dasselbe passiert nach einem Server-Neustart.
 
 **6. Was macht ihr gegen Karteileichen?** Technisch nichts, weil die Vorlage kein `lastSeen` kennt
-und wir sie nicht ändern dürfen. Gleicher Name bekommt seinen Platz zurück, Löschen räumt auf, und
-weil von Hand aufgedeckt wird, blockiert eine Karteileiche nichts.
+und wir sie nicht ändern dürfen. Gleicher Name bekommt seinen Platz zurück, Löschen räumt auf.
+Nachteil: Eine Karteileiche ohne Stimme hält das Aufdecken auf, weil dafür alle gewählt haben
+müssen (`PokerTablePage.tsx:204`). Ausweg: mit ihrem Namen beitreten und den Tisch verlassen, oder
+eine neue Session erstellen.
 
 **7. Welche Routen gibt es, mit welcher Methode?** `GET`/`POST /api/sessions`,
 `GET`/`DELETE /api/sessions/:id`, `POST …/participants`, `DELETE …/participants/:pid`,
@@ -142,8 +144,8 @@ Vite-Dev-Server leitet das an Port 3000 weiter (`vite.config.ts:10-12`), für de
 dieselbe Herkunft.
 
 **15. Wie ist das Layout responsive?** Mobile First mit `@media (min-width: 768px)`. Startseite:
-Grid mit zwei Spalten ab 768 px (`HomePage.css:71-76`). Tisch: Plätze als Flexbox-Spalte auf dem
-Handy, als umbrechende Reihe ab 768 px (`PokerTablePage.css:56-62`). `box-sizing: border-box`
+Grid mit zwei Spalten ab 768 px (`HomePage.css:92-95`). Tisch: Plätze als Flexbox-Spalte auf dem
+Handy, als umbrechende Reihe ab 768 px (`PokerTablePage.css:84-89`). `box-sizing: border-box`
 gilt überall.
 
 ## Demo (max. 3 Minuten)
@@ -151,7 +153,8 @@ gilt überall.
 1. Zwei Terminals: `cd server && pnpm dev`, `cd client && pnpm dev`; Browser auf
    <http://localhost:5173>, zweites Fenster privat.
 2. Anna erstellt eine Session, Ben tritt über die Liste bei.
-3. Anna wählt 5 (Ben sieht nur die Rückseite), Ben wählt 8, aufdecken, Durchschnitt zeigen.
+3. Anna wählt 5 (Ben sieht nur die Rückseite, «Karten aufdecken» ist noch gesperrt), Ben wählt 8,
+   aufdecken, Durchschnitt zeigen.
 4. Neue Runde, auf T-Shirt wechseln, abstimmen, aufdecken, Durchschnitt erklären.
 5. Ben verlässt den Tisch, Anna sieht ihn verschwinden. Server mit `Ctrl+C` stoppen: Meldung
    zeigen, Server starten, Meldung verschwindet.

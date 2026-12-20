@@ -369,19 +369,20 @@ Session-ID kommt per Props zum Tisch.
 > `App` rendert neu und zeigt jetzt `PokerTablePage` mit `sessionId`. «Verlassen» setzt den State
 > zurück auf `null`.
 
-**Zeilen 21–30** · `client/src/components/App.tsx:21-30`
+**Zeilen 21–31** · `client/src/components/App.tsx:21-31`
 
 ```tsx
 21
 22    return (
 23      <>
 24        <header className="app-header">
-25          <p className="app-title">Scrum Poker</p>
-26        </header>
-27        <main className="layout">{page}</main>
-28      </>
-29    )
-30  }
+25          <div className="app-logo"></div>
+26          <p className="app-title">Scrum Poker</p>
+27        </header>
+28        <main className="layout">{page}</main>
+29      </>
+30    )
+31  }
 ```
 
 **Was macht das?** Kopfzeile und darunter im `<main>` die aktuelle Seite. `<>…</>` ist ein Fragment.
@@ -945,38 +946,58 @@ zurück, und `onJoin` wechselt mit ihrer ID zum Tisch.
 **Zeilen 34–42** · `client/src/components/HomePage.tsx:34-42`
 
 ```tsx
- 34    async function handleDelete(sessionId: string) {
- 35      if (!window.confirm(`Session ${sessionId} wirklich löschen?`)) {
- 36        return
- 37      }
- 38      await remove.send(`/api/sessions/${sessionId}`)
- 39      // Liste sofort neu laden statt auf den nächsten Poll zu warten
- 40      sessions.refetch()
- 41    }
- 42
+ 34    async function handleDelete(session: SessionSummary) {
+ 35      let question = `Session ${session.id} wirklich löschen?`
+ 36      // Sind noch Personen am Tisch, warnt die Rückfrage davor
+ 37      if (session.participantCount === 1) {
+ 38        question = '1 Person ist noch am Tisch. Trotzdem löschen?'
+ 39      } else if (session.participantCount > 1) {
+ 40        question = `${session.participantCount} Personen sind noch am Tisch. Trotzdem löschen?`
+ 41      }
+ 42      if (!window.confirm(question)) {
 ```
 
-**Was macht das?** «Löschen»: zuerst nachfragen, dann `DELETE /api/sessions/:id` und die Liste sofort neu laden.
+**Was macht das?** «Löschen» beginnt mit der Frage. Sitzen noch Personen am Tisch, steht darin, wie viele es
+sind, sonst nur «wirklich löschen?».
 
-**Warum so?** Eine Session kann Personen enthalten, darum die Rückfrage (`window.confirm`, eingebaute
-Browser-Funktion, nicht in den Folien). `refetch` zeigt das Ergebnis ohne Warten auf den Poll.
+**Warum so?** Löschen ist jederzeit erlaubt, auch mit Personen am Tisch (so verlangt es die Aufgabe). Die
+Warnung schützt vor einem Versehen.
+
+**Folien** 06/8–9 (Template-String)
+
+**Zeilen 43–49** · `client/src/components/HomePage.tsx:43-49`
+
+```tsx
+ 43        return
+ 44      }
+ 45      await remove.send(`/api/sessions/${session.id}`)
+ 46      // Liste sofort neu laden statt auf den nächsten Poll zu warten
+ 47      sessions.refetch()
+ 48    }
+ 49
+```
+
+**Was macht das?** Nachfragen, dann `DELETE /api/sessions/:id` und die Liste sofort neu laden.
+
+**Warum so?** `window.confirm` ist eine eingebaute Browser-Funktion (nicht in den Folien). Bei «Abbrechen»
+passiert nichts. `refetch` zeigt das Ergebnis ohne Warten auf den Poll.
 
 **Folien** 02/11 (DELETE)
 
-**Zeilen 43–53** · `client/src/components/HomePage.tsx:43-53`
+**Zeilen 50–60** · `client/src/components/HomePage.tsx:50-60`
 
 ```tsx
- 43    return (
- 44      <div className="home-page">
- 45        <h1>Gemeinsam schätzen</h1>
- 46
- 47        <div className="home-page__columns">
- 48          <section className="home-page__card">
- 49            <h2>Loslegen</h2>
- 50            <label className="home-page__label">
- 51              Dein Name
- 52              <Input value={name} onChange={setName} placeholder="z. B. Anna" />
- 53            </label>
+ 50    return (
+ 51      <div className="home-page">
+ 52        <h1>Gemeinsam schätzen</h1>
+ 53
+ 54        <div className="home-page__columns">
+ 55          <section className="home-page__card home-page__card--start">
+ 56            <h2>Loslegen</h2>
+ 57            <label className="home-page__label">
+ 58              Dein Name
+ 59              <Input value={name} onChange={setName} placeholder="z. B. Anna" />
+ 60            </label>
 ```
 
 **Was macht das?** Überschrift, zwei Spalten, links die Karte «Loslegen» mit dem Namensfeld `Input`.
@@ -986,20 +1007,20 @@ setzt den Cursor ins Feld). `onChange={setName}` schreibt direkt in den Context.
 
 **Folien** 04/7 (`input`), 08/41
 
-**Zeilen 54–64** · `client/src/components/HomePage.tsx:54-64`
+**Zeilen 61–71** · `client/src/components/HomePage.tsx:61-71`
 
 ```tsx
- 54            {!isNameValid && (
- 55              <p className="home-page__hint">Bitte gib deinen Namen ein.</p>
- 56            )}
- 57            <button
- 58              type="button"
- 59              className="button"
- 60              disabled={!isNameValid || create.isLoading}
- 61              onClick={handleCreate}
- 62            >
- 63              {create.isLoading ? 'Wird erstellt …' : 'Neue Session erstellen'}
- 64            </button>
+ 61            {!isNameValid && (
+ 62              <p className="home-page__hint">Bitte gib deinen Namen ein.</p>
+ 63            )}
+ 64            <button
+ 65              type="button"
+ 66              className="button"
+ 67              disabled={!isNameValid || create.isLoading}
+ 68              onClick={handleCreate}
+ 69            >
+ 70              {create.isLoading ? 'Wird erstellt …' : 'Neue Session erstellen'}
+ 71            </button>
 ```
 
 **Was macht das?** Hinweis, solange kein Name da ist, und der Button «Neue Session erstellen». Er ist gesperrt
@@ -1009,16 +1030,16 @@ ohne Namen oder während der Request läuft und zeigt dann «Wird erstellt …»
 
 **Folien** 08/7 (`&&`), 07/15 (Ternary), 04/9 (`disabled`)
 
-**Zeilen 65–71** · `client/src/components/HomePage.tsx:65-71`
+**Zeilen 72–78** · `client/src/components/HomePage.tsx:72-78`
 
 ```tsx
- 65            {create.error !== null && (
- 66              <ErrorMessage
- 67                message={`Session konnte nicht erstellt werden: ${create.error}`}
- 68              />
- 69            )}
- 70          </section>
- 71
+ 72            {create.error !== null && (
+ 73              <ErrorMessage
+ 74                message={`Session konnte nicht erstellt werden: ${create.error}`}
+ 75              />
+ 76            )}
+ 77          </section>
+ 78
 ```
 
 **Was macht das?** Ist das Erstellen fehlgeschlagen, erscheint eine rote Meldung mit dem Grund.
@@ -1027,17 +1048,17 @@ ohne Namen oder während der Request läuft und zeigt dann «Wird erstellt …»
 
 **Folien** 08/37
 
-**Zeilen 72–79** · `client/src/components/HomePage.tsx:72-79`
+**Zeilen 79–86** · `client/src/components/HomePage.tsx:79-86`
 
 ```tsx
- 72          <section className="home-page__card">
- 73            <h2>Offene Sessions</h2>
- 74            {sessions.isLoading && <p>Sessions werden geladen …</p>}
- 75            {sessions.error !== null && (
- 76              <ErrorMessage
- 77                message={`${sessions.error} Neuer Versuch läuft automatisch.`}
- 78              />
- 79            )}
+ 79          <section className="home-page__card">
+ 80            <h2>Offene Sessions</h2>
+ 81            {sessions.isLoading && <p>Sessions werden geladen …</p>}
+ 82            {sessions.error !== null && (
+ 83              <ErrorMessage
+ 84                message={`${sessions.error} Neuer Versuch läuft automatisch.`}
+ 85              />
+ 86            )}
 ```
 
 **Was macht das?** Rechte Karte «Offene Sessions»: Ladeanzeige beim ersten Laden und die Fehlermeldung der
@@ -1047,36 +1068,36 @@ Liste mit dem Hinweis, dass es automatisch weiter versucht wird.
 
 **Folien** 08/37 (Conditional Rendering)
 
-**Zeilen 80–85** · `client/src/components/HomePage.tsx:80-85`
+**Zeilen 87–92** · `client/src/components/HomePage.tsx:87-92`
 
 ```tsx
- 80            {remove.error !== null && (
- 81              <ErrorMessage message={`Löschen fehlgeschlagen: ${remove.error}`} />
- 82            )}
- 83            {sessions.data !== null && sessions.data.length === 0 && (
- 84              <p className="home-page__hint">Noch keine offenen Sessions.</p>
- 85            )}
+ 87            {remove.error !== null && (
+ 88              <ErrorMessage message={`Löschen fehlgeschlagen: ${remove.error}`} />
+ 89            )}
+ 90            {sessions.data !== null && sessions.data.length === 0 && (
+ 91              <p className="home-page__hint">Noch keine offenen Sessions.</p>
+ 92            )}
 ```
 
 **Was macht das?** Fehlermeldung beim Löschen und «Noch keine offenen Sessions» bei leerer Liste.
 
 **Warum so?** Jeder Zustand der Liste hat eine eigene Anzeige, nie eine leere Fläche.
 
-**Zeilen 86–97** · `client/src/components/HomePage.tsx:86-97`
+**Zeilen 93–104** · `client/src/components/HomePage.tsx:93-104`
 
 ```tsx
- 86            {sessions.data !== null && (
- 87              <ul className="home-page__sessions">
- 88                {sessions.data.map((session) => (
- 89                  <li key={session.id} className="session-item">
- 90                    <span className="session-item__title">
- 91                      Session {session.id}
- 92                    </span>
- 93                    <span className="session-item__meta">
- 94                      {session.participantCount === 1
- 95                        ? '1 Person'
- 96                        : `${session.participantCount} Personen`}
- 97                    </span>
+ 93            {sessions.data !== null && (
+ 94              <ul className="home-page__sessions">
+ 95                {sessions.data.map((session) => (
+ 96                  <li key={session.id} className="session-item">
+ 97                    <span className="session-item__title">
+ 98                      Session {session.id}
+ 99                    </span>
+100                    <span className="session-item__meta">
+101                      {session.participantCount === 1
+102                        ? '1 Person'
+103                        : `${session.participantCount} Personen`}
+104                    </span>
 ```
 
 **Was macht das?** Die Liste mit `map`: pro Session ein `<li>` mit `key`, Titel und Anzahl Personen («1 Person»
@@ -1089,18 +1110,18 @@ oder «n Personen»).
 > **Typische Prüfungsfrage:** «Wozu braucht es das key-Attribut?» **Antwort:** React erkennt damit, welcher Listeneintrag welcher ist, wenn sich die Liste ändert. Wir
 > nehmen die eindeutige Session-ID; ohne `key` gibt es eine Warnung in der Konsole.
 
-**Zeilen 98–106** · `client/src/components/HomePage.tsx:98-106`
+**Zeilen 105–113** · `client/src/components/HomePage.tsx:105-113`
 
 ```tsx
- 98                    <div className="session-item__actions">
- 99                      <button
-100                        type="button"
-101                        className="button"
-102                        disabled={!isNameValid || create.isLoading}
-103                        onClick={() => onJoin(session.id)}
-104                      >
-105                        Beitreten
-106                      </button>
+105                    <div className="session-item__actions">
+106                      <button
+107                        type="button"
+108                        className="button"
+109                        disabled={!isNameValid || create.isLoading}
+110                        onClick={() => onJoin(session.id)}
+111                      >
+112                        Beitreten
+113                      </button>
 ```
 
 **Was macht das?** Button «Beitreten»: ruft `onJoin` mit der ID der Session auf. Gesperrt ohne Namen
@@ -1111,38 +1132,38 @@ Erstellens käme sonst der Wechsel an den neuen Tisch dazwischen.
 
 **Folien** 08/40 (`onClick`), 08/25
 
-**Zeilen 107–116** · `client/src/components/HomePage.tsx:107-116`
+**Zeilen 114–123** · `client/src/components/HomePage.tsx:114-123`
 
 ```tsx
-107                      <button
-108                        type="button"
-109                        className="button button--danger"
-110                        disabled={remove.isLoading}
-111                        onClick={() => handleDelete(session.id)}
-112                      >
-113                        Löschen
-114                      </button>
-115                    </div>
-116                  </li>
+114                      <button
+115                        type="button"
+116                        className="button button--danger"
+117                        disabled={remove.isLoading}
+118                        onClick={() => handleDelete(session)}
+119                      >
+120                        Löschen
+121                      </button>
+122                    </div>
+123                  </li>
 ```
 
 **Was macht das?** Button «Löschen» (rot), gesperrt während ein Löschen läuft.
 
-**Warum so?** Die Arrow Function `() => handleDelete(session.id)` gibt die ID des Eintrags mit.
+**Warum so?** Die Arrow Function `() => handleDelete(session)` gibt die Session des Eintrags mit.
 
 **Folien** 06/28–29 (Arrow Functions)
 
-**Zeilen 117–124** · `client/src/components/HomePage.tsx:117-124`
+**Zeilen 124–131** · `client/src/components/HomePage.tsx:124-131`
 
 ```tsx
-117                ))}
-118              </ul>
-119            )}
-120          </section>
-121        </div>
-122      </div>
-123    )
-124  }
+124                ))}
+125              </ul>
+126            )}
+127          </section>
+128        </div>
+129      </div>
+130    )
+131  }
 ```
 
 **Was macht das?** Schliessende Tags der Liste, der Karten und der Seite.
@@ -1415,7 +1436,7 @@ und die Markierung verschwindet, obwohl `myVote` noch die alte Karte enthält.
 **Zeilen 106–110** · `client/src/components/PokerTablePage.tsx:106-110`
 
 ```tsx
-106    // Wie viele haben schon eine Karte gewählt?
+106    // Wie viele haben schon gewählt? Aufdecken geht erst, wenn es alle sind.
 107    const voteCount = participants.filter(
 108      (participant) => participant.hasVoted,
 109    ).length
@@ -1425,7 +1446,7 @@ und die Markierung verschwindet, obwohl `myVote` noch die alte Karte enthält.
 **Was macht das?** `voteCount` zählt mit `filter`, wie viele schon eine Karte gewählt haben.
 
 **Warum so?** Daraus entsteht «x von y haben gewählt», und «Karten aufdecken» ist gesperrt, solange
-`voteCount` 0 ist. Die Zahl wird bei jedem Rendern neu berechnet, nicht als State gespeichert.
+`voteCount` kleiner ist als die Anzahl Personen am Tisch. Die Zahl wird bei jedem Rendern neu berechnet, nicht als State gespeichert.
 
 **Folien** 06/16 (`filter`)
 
@@ -1632,7 +1653,7 @@ kommt man trotzdem zur Startseite.
 201              <button
 202                type="button"
 203                className="button"
-204                disabled={voteCount === 0 || change.isLoading}
+204                disabled={voteCount < participants.length || change.isLoading}
 205                onClick={() => sendRevealed(true)}
 206              >
 207                Karten aufdecken
@@ -1640,10 +1661,11 @@ kommt man trotzdem zur Startseite.
 209            )}
 ```
 
-**Was macht das?** «Karten aufdecken», nur vor dem Aufdecken sichtbar und gesperrt, solange niemand gewählt hat
-oder eine Aktion läuft.
+**Was macht das?** «Karten aufdecken», nur vor dem Aufdecken sichtbar und gesperrt, solange nicht alle gewählt
+haben oder eine Aktion läuft.
 
-**Warum so?** Aufgedeckt wird nur von Hand, der Server deckt nie selbst auf.
+**Warum so?** So sieht niemand Karten, bevor alle geschätzt haben. Der Server prüft das nicht und deckt
+nie selbst auf.
 
 **Folien** 04/9 (`disabled`), 08/40
 
@@ -2340,15 +2362,15 @@ Die CSS-Dateien erklären wir nicht Zeile für Zeile. Wichtig sind diese Regeln:
 - **Mobile First** mit einem Breakpoint: Die Grundregeln gelten fürs Handy, `@media (min-width:
   768px)` ergänzt die Regeln ab Tablet-Breite (05/7). Die Folien zeigen `max-width`; `min-width`
   hält die Handy-Regeln einfach.
-- **Box-Modell:** `client/src/index.css:12-17` setzt `box-sizing: border-box` für alle Elemente
+- **Box-Modell:** `client/src/index.css:13-18` setzt `box-sizing: border-box` für alle Elemente
   (aus der Vorlage). Dann enthält `width` auch Padding und Rahmen, und nichts läuft über (04/19).
 
 | Datei | Was sie macht |
 | --- | --- |
 | `client/src/index.css` | Global: Box-Modell, Schrift, Überschriften, Fokusrahmen, Buttons (`.button`, `.button--secondary`, `.button--danger`), Eingabefeld `.input` |
-| `client/src/components/App.css` | Kopfzeile, Inhalt max. 960 px breit und zentriert, ab 768 px mehr Rand |
+| `client/src/components/App.css` | Kopfzeile, Inhalt max. 1040 px breit und zentriert, ab 768 px mehr Rand |
 | `client/src/components/HomePage.css` | Startseite: auf dem Handy eine Spalte, ab 768 px zwei Spalten mit **CSS Grid** |
-| `client/src/components/PokerTablePage.css` | Tisch mit **Flexbox**: Plätze auf dem Handy untereinander, ab 768 px nebeneinander; grüner, ab 768 px ovaler Tisch |
+| `client/src/components/PokerTablePage.css` | Tisch mit **Flexbox**: Plätze auf dem Handy untereinander, ab 768 px nebeneinander; blauer, ab 768 px ovaler Tisch |
 | `client/src/components/ParticipantSeat.css` | Platz: Karte leer, verdeckt oder aufgedeckt; eigener Platz mit farbigem Rahmen |
 | `client/src/components/CardDeck.css` | Handkarten, die umbrechen; gewählte Karte rutscht nach oben |
 | `client/src/components/DeckSwitcher.css` | Deck-Buttons in einer Reihe, Hinweis darunter |
@@ -2357,15 +2379,15 @@ Die CSS-Dateien erklären wir nicht Zeile für Zeile. Wichtig sind diese Regeln:
 
 **Die wichtigsten Stellen**
 
-- Grid der Startseite: `client/src/components/HomePage.css:4-7` (eine Spalte) und
-  `client/src/components/HomePage.css:71-76` (`grid-template-columns: 2fr 3fr` ab 768 px): Die
+- Grid der Startseite: `client/src/components/HomePage.css:10-13` (eine Spalte) und
+  `client/src/components/HomePage.css:92-95` (`grid-template-columns: 2fr 3fr` ab 768 px): Die
   rechte Spalte ist anderthalbmal so breit wie die linke (05/18–21).
 - Flexbox am Tisch: `client/src/components/PokerTablePage.css:23-29` (Plätze untereinander mit
-  `flex-direction: column`) und `client/src/components/PokerTablePage.css:56-73` (ab 768 px
+  `flex-direction: column`) und `client/src/components/PokerTablePage.css:83-100` (ab 768 px
   `flex-direction: row` mit `flex-wrap`, Tisch mit `border-radius: 999px` als Oval) (04/24–35).
-- Gewählte Karte: `client/src/components/CardDeck.css:43-46` schiebt sie mit `position:
+- Gewählte Karte: `client/src/components/CardDeck.css:45-50` schiebt sie mit `position:
   relative` und `top: -8px` nach oben (04/22).
-- Verdeckte Karten: `client/src/components/ParticipantSeat.css:31-47` (drei Klassen `--empty`,
+- Verdeckte Karten: `client/src/components/ParticipantSeat.css:31-46` (drei Klassen `--empty`,
   `--covered`, `--revealed`). Der Wert der anderen steht vor dem Aufdecken nicht einmal im HTML.
 
 ---
@@ -2382,21 +2404,21 @@ fehlt oder doppelt erklärt ist, und `--check` meldet, sobald sich der Code geä
 | `client/src/context/UserContext.ts` | 15 | 2 |
 | `client/src/hooks/useLocalStorage.ts` | 29 | 3 |
 | `client/src/components/UserProvider.tsx` | 23 | 2 |
-| `client/src/components/App.tsx` | 30 | 3 |
+| `client/src/components/App.tsx` | 31 | 3 |
 | `client/src/types/api.ts` | 23 | 3 |
 | `client/src/api/request.ts` | 58 | 6 |
 | `client/src/hooks/useQuery.ts` | 58 | 6 |
 | `client/src/hooks/useMutation.ts` | 27 | 2 |
 | `client/src/components/Input.tsx` | 17 | 2 |
 | `client/src/components/ErrorMessage.tsx` | 15 | 2 |
-| `client/src/components/HomePage.tsx` | 124 | 14 |
+| `client/src/components/HomePage.tsx` | 131 | 15 |
 | `client/src/components/PokerTablePage.tsx` | 229 | 25 |
 | `client/src/components/ParticipantSeat.tsx` | 30 | 3 |
 | `client/src/components/CardDeck.tsx` | 43 | 5 |
 | `client/src/components/DeckSwitcher.tsx` | 45 | 5 |
 | `client/src/logic/estimate.ts` | 102 | 13 |
 | `client/src/components/RoundResult.tsx` | 40 | 6 |
-| **Summe** | **940** | **106** |
+| **Summe** | **948** | **107** |
 
 **Zum Üben:** Eine zufällige Zeile aus einer Datei wählen, im Editor öffnen und ohne Nachlesen
 erklären: Was macht sie, warum steht sie da? Erst dann vergleichen.

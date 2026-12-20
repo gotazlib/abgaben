@@ -31,11 +31,18 @@ export function HomePage({ onJoin }: Props) {
     onJoin(result.data.id)
   }
 
-  async function handleDelete(sessionId: string) {
-    if (!window.confirm(`Session ${sessionId} wirklich löschen?`)) {
+  async function handleDelete(session: SessionSummary) {
+    let question = `Session ${session.id} wirklich löschen?`
+    // Sind noch Personen am Tisch, warnt die Rückfrage davor
+    if (session.participantCount === 1) {
+      question = '1 Person ist noch am Tisch. Trotzdem löschen?'
+    } else if (session.participantCount > 1) {
+      question = `${session.participantCount} Personen sind noch am Tisch. Trotzdem löschen?`
+    }
+    if (!window.confirm(question)) {
       return
     }
-    await remove.send(`/api/sessions/${sessionId}`)
+    await remove.send(`/api/sessions/${session.id}`)
     // Liste sofort neu laden statt auf den nächsten Poll zu warten
     sessions.refetch()
   }
@@ -45,7 +52,7 @@ export function HomePage({ onJoin }: Props) {
       <h1>Gemeinsam schätzen</h1>
 
       <div className="home-page__columns">
-        <section className="home-page__card">
+        <section className="home-page__card home-page__card--start">
           <h2>Loslegen</h2>
           <label className="home-page__label">
             Dein Name
@@ -108,7 +115,7 @@ export function HomePage({ onJoin }: Props) {
                       type="button"
                       className="button button--danger"
                       disabled={remove.isLoading}
-                      onClick={() => handleDelete(session.id)}
+                      onClick={() => handleDelete(session)}
                     >
                       Löschen
                     </button>

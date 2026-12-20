@@ -5,8 +5,9 @@
    (min-width: 768px) ergänzt die Änderungen für grössere.
 
    Farben, die überall vorkommen:
-   #4f46e5 Hauptfarbe (Buttons, gewählte Karte), #4338ca Hauptfarbe beim Hover,
-   #1f2333 Text, #5f6577 grauer Text, #dde0e8 Rahmen, #f5f6fa Hintergrund,
+   #17233c Nachtblau (Text, Kopfzeile, Buttons), #2350dc Blau (Tisch, Kartenrückseite, Hover),
+   #ffd23f Gelb wie ein Haftzettel (gewählte Karte, «Loslegen», Konsens),
+   #566079 grauer Text, #d3d9e6 Rahmen, #edf1f8 Hintergrund,
    #b91c1c Fehler (Text), #fef2f2 Fehler (Hintergrund), #fecaca Fehler (Rahmen) */
 
 /* Box-Modell: width und height schliessen Padding und Rahmen mit ein */
@@ -21,19 +22,20 @@ body {
   min-height: 100vh;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
-  color: #1f2333;
-  background-color: #f5f6fa;
+  color: #17233c;
+  background-color: #edf1f8;
 }
 
 h1,
 h2,
 h3 {
   margin: 0 0 16px;
-  line-height: 1.2;
+  line-height: 1.1;
+  font-weight: 800;
 }
 
 h1 {
-  font-size: 28px;
+  font-size: 20px;
 }
 
 h2 {
@@ -53,13 +55,13 @@ input {
 /* Sichtbarer Rahmen für Benutzer, die mit der Tastatur arbeiten */
 button:focus,
 input:focus {
-  outline: 3px solid #4f46e5;
+  outline: 3px solid #2350dc;
   outline-offset: 2px;
 }
 
 @media (min-width: 768px) {
   h1 {
-    font-size: 36px;
+    font-size: 24px;
   }
 }
 
@@ -69,30 +71,30 @@ input:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 8px 16px;
-  border: 2px solid #4f46e5;
-  border-radius: 6px;
-  background-color: #4f46e5;
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 2px solid #17233c;
+  border-radius: 8px;
+  background-color: #17233c;
   color: #ffffff;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .button:hover {
-  border: 2px solid #4338ca;
-  background-color: #4338ca;
+  border: 2px solid #2350dc;
+  background-color: #2350dc;
 }
 
 /* Weisser Button mit farbigem Rand, für weniger wichtige Aktionen */
 .button--secondary {
   background-color: #ffffff;
-  color: #4f46e5;
+  color: #17233c;
 }
 
 .button--secondary:hover {
-  background-color: #f5f6fa;
-  color: #4338ca;
+  background-color: #ffffff;
+  color: #2350dc;
 }
 
 /* Gesperrte Buttons ausgrauen. Gilt zusätzlich zu :hover, weil es andere Properties setzt. */
@@ -105,11 +107,12 @@ input:focus {
 
 .input {
   width: 100%;
+  min-height: 48px;
   padding: 8px 16px;
-  color: #1f2333;
+  color: #17233c;
   background-color: #ffffff;
-  border: 1px solid #dde0e8;
-  border-radius: 6px;
+  border: 2px solid #17233c;
+  border-radius: 8px;
 }
 
 /* ---------- Roter Button «Löschen» (HomePage.tsx) ---------- */

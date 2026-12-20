@@ -22,6 +22,7 @@ export function App() {
   return (
     <>
       <header className="app-header">
+        <div className="app-logo"></div>
         <p className="app-title">Scrum Poker</p>
       </header>
       <main className="layout">{page}</main>

@@ -156,7 +156,7 @@ geschrieben.
 | `client/.prettierignore` | Was Prettier nicht formatiert | Vorlage |
 | `client/.gitignore` | Was im Client nicht ins Git gehört | Vorlage |
 | `client/public/` | Dateien, die Vite unverändert ausliefert | Vorlage |
-| `client/public/favicon.svg` | Symbol im Browser-Tab | Vorlage |
+| `client/public/favicon.svg` | Symbol im Browser-Tab (zwei Karten) | wir |
 | `client/src/` | Unser Code (siehe Teil 01) | wir + Helper |
 | `client/src/main.tsx` | Startpunkt: `StrictMode`, `UserProvider`, `App` | Vorlage, von uns ergänzt |
 | `client/src/index.css` | Globale Styles: Box-Modell, Schrift, Buttons, Eingabefeld | Vorlage, von uns ergänzt |

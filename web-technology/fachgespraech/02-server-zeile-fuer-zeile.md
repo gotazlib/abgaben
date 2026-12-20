@@ -1063,7 +1063,10 @@ Die Vorlage dürfen wir nicht ändern. Auf die Frage «Was würdet ihr verbesser
 nennen:
 
 - **Karteileichen:** Ein Feld `lastSeen` pro Teilnehmer und ein Timer, der stille Personen
-  entfernt. Heute bleibt, wer den Tab schliesst, bis zum Löschen der Session am Tisch.
+  entfernt. Heute bleibt, wer den Tab schliesst, bis zum Löschen der Session am Tisch
+  und hält ohne Stimme das Aufdecken auf.
+- **Aufdecken prüfen:** Der Server nimmt `revealed: true` jederzeit an. Dass alle gewählt haben
+  müssen, prüft nur unser Client.
 - **Speicherung:** Die Daten liegen nur im Arbeitsspeicher; eine Datenbank würde einen Neustart
   überleben.
 - **Anmeldung:** Jede Person darf aufdecken, das Deck wechseln und Sessions löschen.

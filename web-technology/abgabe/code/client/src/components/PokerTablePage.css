@@ -1,5 +1,5 @@
 /* Pokertisch (PokerTablePage.tsx).
-   Handy: alle Plätze untereinander, darunter der grüne Tisch.
+   Handy: alle Plätze untereinander, darunter der blaue Tisch.
    Ab 768 px: Plätze nebeneinander über einem ovalen Tisch. */
 
 .poker-table-page {
@@ -34,15 +34,42 @@
   align-items: center;
   gap: 16px;
   padding: 24px 16px;
-  border: 8px solid #7c4a2d;
-  border-radius: 12px;
-  background-color: #1f7a50;
+  border: 6px solid #ffffff;
+  border-radius: 24px;
+  background-color: #2350dc;
   color: #ffffff;
   text-align: center;
 }
 
 .poker-table-page__felt p {
   margin: 0;
+}
+
+/* Auf dem blauen Tisch ist der wichtigste Button gelb */
+.poker-table-page__felt .button {
+  border: 2px solid #ffd23f;
+  background-color: #ffd23f;
+  color: #17233c;
+}
+
+.poker-table-page__felt .button--secondary {
+  border: 2px solid #ffffff;
+  background-color: #2350dc;
+  color: #ffffff;
+}
+
+.poker-table-page__felt .button:hover {
+  border: 2px solid #ffffff;
+  background-color: #ffffff;
+  color: #17233c;
+}
+
+/* Gesperrt: dunkelblau statt durchsichtiges Gelb */
+.poker-table-page__felt .button:disabled {
+  border: 2px solid #1a3da8;
+  background-color: #1a3da8;
+  color: #c3d0f7;
+  opacity: 1;
 }
 
 /* Buttons «Karten aufdecken» und «Neue Runde» */
@@ -62,11 +89,11 @@
   }
 
   .poker-table-page__felt {
-    min-height: 208px;
+    min-height: 232px;
     justify-content: center;
     margin: 0 40px;
     padding: 24px 40px;
-    border: 12px solid #7c4a2d;
+    border: 10px solid #ffffff;
     /* sehr grosser Radius: aus dem Rechteck wird ein Oval */
     border-radius: 999px;
   }

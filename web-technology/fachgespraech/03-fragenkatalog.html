@@ -497,7 +497,9 @@ es derselbe Platz.</p>
 <p><strong>D4. Was passiert, wenn jemand die Session löscht, während ich am Tisch sitze?</strong> Der nächste Poll
 bekommt 404 «Session not found.». Statt des Tisches sehe ich die Meldung und «Zurück zur
 Übersicht» (<code>client/src/components/PokerTablePage.tsx:64-84</code>). Ein Leave braucht es nicht, die
-Session ist schon weg.</p>
+Session ist schon weg. Wer löscht, wird vorher gewarnt: «2 Personen sind noch am Tisch. Trotzdem
+löschen?» (<code>client/src/components/HomePage.tsx:34-43</code>). Sperren dürfen wir das Löschen nicht, die
+Aufgabe verlangt es auch mit Teilnehmenden.</p>
 <p><strong>D5. Warum wird die eigene Karte nach einer neuen Runde nicht mehr markiert?</strong> Markiert wird
 <code>myVote</code> nur, solange der Server für mich <code>hasVoted: true</code> meldet
 (<code>client/src/components/PokerTablePage.tsx:102-105</code>). Nach der neuen Runde ist das <code>false</code>.</p>
@@ -506,11 +508,14 @@ Session ist schon weg.</p>
 <p><strong>D7. Warum wird nach jeder Aktion <code>refetch()</code> aufgerufen?</strong> Die Antwort eines <code>PUT</code> enthält nicht
 den ganzen Tisch (bei der Stimme nur den Teilnehmer). Mit <code>refetch()</code> sieht man das Ergebnis
 sofort, statt bis zu 2 s zu warten.</p>
-<p><strong>D8. Wie verhindert ihr, dass «Karten aufdecken» ohne Stimmen gedrückt wird?</strong> Der Button ist
-gesperrt, solange niemand gewählt hat (<code>voteCount === 0</code>).</p>
+<p><strong>D8. Wie verhindert ihr, dass zu früh aufgedeckt wird?</strong> Der Button ist gesperrt, bis alle am
+Tisch gewählt haben (<code>voteCount &lt; participants.length</code>,
+<code>client/src/components/PokerTablePage.tsx:204</code>). Die Regel steht nur im Client: Die
+Server-Vorlage prüft das nicht, und wir dürfen sie nicht ändern.</p>
 <p><strong>D9. Was macht ihr gegen Karteileichen?</strong> Technisch nichts, weil die Vorlage kein <code>lastSeen</code>
-kennt. Gleicher Name bekommt seinen Platz zurück, Löschen räumt auf, und weil von Hand aufgedeckt
-wird, blockiert eine Karteileiche nichts. Ein Heartbeat bräuchte Änderungen am Server.</p>
+kennt. Gleicher Name bekommt seinen Platz zurück, Löschen räumt auf. Nachteil: Eine
+Karteileiche ohne Stimme hält das Aufdecken auf. Ausweg: mit ihrem Namen beitreten und den Tisch
+verlassen, oder eine neue Session erstellen. Ein Heartbeat bräuchte Änderungen am Server.</p>
 <p><strong>D10. Wie rechnet ihr den Durchschnitt bei Fibonacci, wenn jemand «?» wählt?</strong> <code>toNumber</code> gibt
 für «?» <code>null</code> zurück. Die Karte zählt bei den Stimmen, aber nicht zum Durchschnitt.</p>
 <p><strong>D11. Warum stehen die Kartenlisten zweimal?</strong> Client und Server sind getrennte Projekte. Der

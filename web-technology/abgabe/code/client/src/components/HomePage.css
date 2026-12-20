@@ -1,5 +1,11 @@
 /* Styles der Startseite (HomePage.tsx). Mobile First wie in App.css. */
 
+/* Grosser Titel, nur auf der Startseite */
+.home-page h1 {
+  margin: 8px 0 24px;
+  font-size: 40px;
+}
+
 /* Grid: auf dem Handy eine Spalte, die beiden Karten liegen untereinander */
 .home-page__columns {
   display: grid;
@@ -12,8 +18,14 @@
   gap: 16px;
   padding: 24px;
   background-color: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 1px 4px #d9dce4;
+  border-radius: 16px;
+}
+
+/* «Loslegen» sieht aus wie ein gelber Haftzettel vom Scrum-Board: eckig, unten rechts rund */
+.home-page__card--start {
+  background-color: #ffd23f;
+  border-radius: 0 0 48px 0;
+  box-shadow: 0 8px 16px #cfd6e4;
 }
 
 .home-page__card > * {
@@ -28,13 +40,13 @@
 }
 
 .home-page__hint {
-  color: #5f6577;
+  color: #17233c;
 }
 
 .home-page__sessions {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 16px;
   padding: 0;
   list-style: none;
 }
@@ -45,9 +57,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  padding: 16px;
-  border: 1px solid #dde0e8;
-  border-radius: 6px;
+  padding: 16px 0 0;
+  border-top: 2px solid #edf1f8;
 }
 
 .session-item__title {
@@ -58,7 +69,7 @@
 }
 
 .session-item__meta {
-  color: #5f6577;
+  color: #566079;
 }
 
 .session-item__actions {
@@ -69,6 +80,15 @@
 
 /* Ab Tablet-Breite zwei Spalten: links Name und «Erstellen», rechts die Liste */
 @media (min-width: 768px) {
+  .home-page h1 {
+    margin: 24px 0 40px;
+    font-size: 64px;
+  }
+
+  .home-page__card {
+    padding: 32px;
+  }
+
   .home-page__columns {
     grid-template-columns: 2fr 3fr;
     align-items: start;

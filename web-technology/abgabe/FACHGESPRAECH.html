@@ -583,8 +583,10 @@ geschlossenem Tab wird nichts geschickt. Wird die Session gelöscht, meldet der 
 not found.»: Alle am Tisch sehen die Meldung und «Zurück zur Übersicht»
 (<code>PokerTablePage.tsx:64-84</code>). Dasselbe passiert nach einem Server-Neustart.</p>
 <p><strong>6. Was macht ihr gegen Karteileichen?</strong> Technisch nichts, weil die Vorlage kein <code>lastSeen</code> kennt
-und wir sie nicht ändern dürfen. Gleicher Name bekommt seinen Platz zurück, Löschen räumt auf, und
-weil von Hand aufgedeckt wird, blockiert eine Karteileiche nichts.</p>
+und wir sie nicht ändern dürfen. Gleicher Name bekommt seinen Platz zurück, Löschen räumt auf.
+Nachteil: Eine Karteileiche ohne Stimme hält das Aufdecken auf, weil dafür alle gewählt haben
+müssen (<code>PokerTablePage.tsx:204</code>). Ausweg: mit ihrem Namen beitreten und den Tisch verlassen, oder
+eine neue Session erstellen.</p>
 <p><strong>7. Welche Routen gibt es, mit welcher Methode?</strong> <code>GET</code>/<code>POST /api/sessions</code>,
 <code>GET</code>/<code>DELETE /api/sessions/:id</code>, <code>POST …/participants</code>, <code>DELETE …/participants/:pid</code>,
 <code>PUT …/participants/:pid/vote</code>, <code>PUT …/revealed</code>, <code>PUT …/deck</code>. <code>POST</code> erstellt (201), <code>PUT</code> setzt
@@ -610,15 +612,16 @@ L=5, XL=8), daraus der Durchschnitt, dann die nächste Grösse. Bei Gleichstand 
 Vite-Dev-Server leitet das an Port 3000 weiter (<code>vite.config.ts:10-12</code>), für den Browser ist es
 dieselbe Herkunft.</p>
 <p><strong>15. Wie ist das Layout responsive?</strong> Mobile First mit <code>@media (min-width: 768px)</code>. Startseite:
-Grid mit zwei Spalten ab 768 px (<code>HomePage.css:71-76</code>). Tisch: Plätze als Flexbox-Spalte auf dem
-Handy, als umbrechende Reihe ab 768 px (<code>PokerTablePage.css:56-62</code>). <code>box-sizing: border-box</code>
+Grid mit zwei Spalten ab 768 px (<code>HomePage.css:92-95</code>). Tisch: Plätze als Flexbox-Spalte auf dem
+Handy, als umbrechende Reihe ab 768 px (<code>PokerTablePage.css:84-89</code>). <code>box-sizing: border-box</code>
 gilt überall.</p>
 <h2 id="demo-max-3-minuten">Demo (max. 3 Minuten)</h2>
 <ol>
 <li>Zwei Terminals: <code>cd server &amp;&amp; pnpm dev</code>, <code>cd client &amp;&amp; pnpm dev</code>; Browser auf
 <a href="http://localhost:5173">http://localhost:5173</a>, zweites Fenster privat.</li>
 <li>Anna erstellt eine Session, Ben tritt über die Liste bei.</li>
-<li>Anna wählt 5 (Ben sieht nur die Rückseite), Ben wählt 8, aufdecken, Durchschnitt zeigen.</li>
+<li>Anna wählt 5 (Ben sieht nur die Rückseite, «Karten aufdecken» ist noch gesperrt), Ben wählt 8,
+aufdecken, Durchschnitt zeigen.</li>
 <li>Neue Runde, auf T-Shirt wechseln, abstimmen, aufdecken, Durchschnitt erklären.</li>
 <li>Ben verlässt den Tisch, Anna sieht ihn verschwinden. Server mit <code>Ctrl+C</code> stoppen: Meldung
 zeigen, Server starten, Meldung verschwindet.</li>

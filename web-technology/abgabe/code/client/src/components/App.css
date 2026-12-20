@@ -1,19 +1,31 @@
 /* Kopfzeile und Inhaltsbereich der App (App.tsx) */
 
 .app-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   padding: 16px;
-  background-color: #ffffff;
-  border-bottom: 1px solid #dde0e8;
+  background-color: #17233c;
+  color: #ffffff;
 }
 
 .app-title {
   margin: 0;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 800;
+}
+
+/* Kleines Logo: eine gelbe Karte, der Schatten ohne Unschärfe ist die blaue Karte dahinter */
+.app-logo {
+  width: 18px;
+  height: 26px;
+  border-radius: 4px;
+  background-color: #ffd23f;
+  box-shadow: 6px 4px 0 #2350dc;
 }
 
 .layout {
-  max-width: 960px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 24px 16px;
 }

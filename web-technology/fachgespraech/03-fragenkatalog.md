@@ -129,7 +129,9 @@ es derselbe Platz.
 **D4. Was passiert, wenn jemand die Session löscht, während ich am Tisch sitze?** Der nächste Poll
 bekommt 404 «Session not found.». Statt des Tisches sehe ich die Meldung und «Zurück zur
 Übersicht» (`client/src/components/PokerTablePage.tsx:64-84`). Ein Leave braucht es nicht, die
-Session ist schon weg.
+Session ist schon weg. Wer löscht, wird vorher gewarnt: «2 Personen sind noch am Tisch. Trotzdem
+löschen?» (`client/src/components/HomePage.tsx:34-43`). Sperren dürfen wir das Löschen nicht, die
+Aufgabe verlangt es auch mit Teilnehmenden.
 
 **D5. Warum wird die eigene Karte nach einer neuen Runde nicht mehr markiert?** Markiert wird
 `myVote` nur, solange der Server für mich `hasVoted: true` meldet
@@ -142,12 +144,15 @@ Session ist schon weg.
 den ganzen Tisch (bei der Stimme nur den Teilnehmer). Mit `refetch()` sieht man das Ergebnis
 sofort, statt bis zu 2 s zu warten.
 
-**D8. Wie verhindert ihr, dass «Karten aufdecken» ohne Stimmen gedrückt wird?** Der Button ist
-gesperrt, solange niemand gewählt hat (`voteCount === 0`).
+**D8. Wie verhindert ihr, dass zu früh aufgedeckt wird?** Der Button ist gesperrt, bis alle am
+Tisch gewählt haben (`voteCount < participants.length`,
+`client/src/components/PokerTablePage.tsx:204`). Die Regel steht nur im Client: Die
+Server-Vorlage prüft das nicht, und wir dürfen sie nicht ändern.
 
 **D9. Was macht ihr gegen Karteileichen?** Technisch nichts, weil die Vorlage kein `lastSeen`
-kennt. Gleicher Name bekommt seinen Platz zurück, Löschen räumt auf, und weil von Hand aufgedeckt
-wird, blockiert eine Karteileiche nichts. Ein Heartbeat bräuchte Änderungen am Server.
+kennt. Gleicher Name bekommt seinen Platz zurück, Löschen räumt auf. Nachteil: Eine
+Karteileiche ohne Stimme hält das Aufdecken auf. Ausweg: mit ihrem Namen beitreten und den Tisch
+verlassen, oder eine neue Session erstellen. Ein Heartbeat bräuchte Änderungen am Server.
 
 **D10. Wie rechnet ihr den Durchschnitt bei Fibonacci, wenn jemand «?» wählt?** `toNumber` gibt
 für «?» `null` zurück. Die Karte zählt bei den Stimmen, aber nicht zum Durchschnitt.

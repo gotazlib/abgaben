@@ -103,7 +103,7 @@ export function PokerTablePage({ sessionId, onLeave }: Props) {
   if (me !== undefined && me.hasVoted) {
     selectedCard = myVote
   }
-  // Wie viele haben schon eine Karte gewählt?
+  // Wie viele haben schon gewählt? Aufdecken geht erst, wenn es alle sind.
   const voteCount = participants.filter(
     (participant) => participant.hasVoted,
   ).length
@@ -201,7 +201,7 @@ export function PokerTablePage({ sessionId, onLeave }: Props) {
             <button
               type="button"
               className="button"
-              disabled={voteCount === 0 || change.isLoading}
+              disabled={voteCount < participants.length || change.isLoading}
               onClick={() => sendRevealed(true)}
             >
               Karten aufdecken
