@@ -20,7 +20,7 @@ und welche Statuscodes zurückkommen.
 
 **A3. Wo speichert der Server die Daten?** In einer `Map` von Session-ID zu Session
 (`server/src/store.ts:5`). Nach einem Neustart sind alle Sessions weg. Wer gerade am Tisch sitzt,
-bekommt beim nächsten Poll 404 und kommt automatisch zurück zur Startseite.
+bekommt beim nächsten Poll 404 und sieht «Session not found.» mit «Zurück zur Übersicht».
 
 **A4. Warum enden die Imports im Server auf `.ts`?** Node 24 führt TypeScript direkt aus, indem es
 die Types weglässt. Es gibt keinen Build-Schritt, darum muss der echte Dateiname im Import stehen.
@@ -63,7 +63,7 @@ z. B. ein Request oder ein Intervall. Das Cleanup räumt auf, wenn die Komponent
 sich die Dependencies ändern, z. B. `clearInterval` (`client/src/hooks/useQuery.ts:45-49`).
 
 **B3. Was steht im Dependency-Array des Join-Effekts und warum?** `[url, name]`
-(`client/src/components/PokerTablePage.tsx:66`). Der Effekt nutzt beide Werte. Ändert sich einer,
+(`client/src/components/PokerTablePage.tsx:62`). Der Effekt nutzt beide Werte. Ändert sich einer,
 soll er neu beitreten.
 
 **B4. Was macht das `ignore`-Flag?** Kommt eine Antwort erst nach dem Cleanup an, wird sie
@@ -123,20 +123,20 @@ Teilnehmer, weil Beitreten über den Namen geht. Verlässt eines den Tisch, ist 
 weg.
 
 **D3. Was passiert bei einem Reload am Tisch?** Die App startet neu auf der Startseite, der Name ist
-noch da. Der alte Platz bleibt stehen (kein Cleanup). Tritt man mit demselben Namen wieder bei, ist
+noch da. Der alte Platz bleibt stehen (kein Leave). Tritt man mit demselben Namen wieder bei, ist
 es derselbe Platz.
 
 **D4. Was passiert, wenn jemand die Session löscht, während ich am Tisch sitze?** Der nächste Poll
-bekommt 404 «Session not found.». Ein Effekt ruft dann `onLeave()` auf, und ich lande auf der
-Startseite (`client/src/components/PokerTablePage.tsx:68-73`). Das Leave im Cleanup bekommt 404,
-weil die Session schon weg ist; das ist harmlos.
+bekommt 404 «Session not found.». Statt des Tisches sehe ich die Meldung und «Zurück zur
+Übersicht» (`client/src/components/PokerTablePage.tsx:64-84`). Ein Leave braucht es nicht, die
+Session ist schon weg.
 
 **D5. Warum wird die eigene Karte nach einer neuen Runde nicht mehr markiert?** Markiert wird
 `myVote` nur, solange der Server für mich `hasVoted: true` meldet
-(`client/src/components/PokerTablePage.tsx:108-111`). Nach der neuen Runde ist das `false`.
+(`client/src/components/PokerTablePage.tsx:102-105`). Nach der neuen Runde ist das `false`.
 
 **D6. Was passiert bei einem zweiten Klick auf dieselbe Karte?** `handleCardClick` schickt
-`{ vote: null }` und nimmt die Stimme zurück (`client/src/components/PokerTablePage.tsx:117-131`).
+`{ vote: null }` und nimmt die Stimme zurück (`client/src/components/PokerTablePage.tsx:111-125`).
 
 **D7. Warum wird nach jeder Aktion `refetch()` aufgerufen?** Die Antwort eines `PUT` enthält nicht
 den ganzen Tisch (bei der Stimme nur den Teilnehmer). Mit `refetch()` sieht man das Ergebnis

@@ -1096,16 +1096,18 @@ oder «n Personen»).
  99                      <button
 100                        type="button"
 101                        className="button"
-102                        disabled={!isNameValid}
+102                        disabled={!isNameValid || create.isLoading}
 103                        onClick={() => onJoin(session.id)}
 104                      >
 105                        Beitreten
 106                      </button>
 ```
 
-**Was macht das?** Button «Beitreten»: ruft `onJoin` mit der ID der Session auf. Gesperrt ohne Namen.
+**Was macht das?** Button «Beitreten»: ruft `onJoin` mit der ID der Session auf. Gesperrt ohne Namen
+und solange eine Session erstellt wird.
 
-**Warum so?** Der Name ist der Schlüssel beim Beitreten, ohne ihn lehnt der Server ab.
+**Warum so?** Der Name ist der Schlüssel beim Beitreten, ohne ihn lehnt der Server ab. Während des
+Erstellens käme sonst der Wechsel an den neuen Tisch dazwischen.
 
 **Folien** 08/40 (`onClick`), 08/25
 
@@ -1155,15 +1157,15 @@ oder «n Personen»).
 
 ### `client/src/components/PokerTablePage.tsx`
 
-Die wichtigste Datei. Sie macht vier Dinge: beitreten und verlassen (Effekt mit Cleanup), den
-Tisch laden (Polling mit `useQuery`), Aktionen schicken (`useMutation`) und den Tisch anzeigen.
+Die wichtigste Datei. Sie macht vier Dinge: beitreten (Effekt), den Tisch
+laden (Polling mit `useQuery`), Aktionen und das Verlassen schicken (`useMutation`) und den Tisch anzeigen.
 
 **Zeilen 1–9** · `client/src/components/PokerTablePage.tsx:1-9`
 
 ```tsx
   1  // Der Pokertisch einer Session. Benutzt von App.tsx, sobald eine Session aktiv ist.
-  2  // Tritt beim Öffnen bei, verlässt die Session beim Schliessen, lädt den Tisch alle
-  3  // 2 Sekunden neu (Polling) und schickt die Aktionen (Karte, Aufdecken, Neue Runde, Deck).
+  2  // Tritt beim Öffnen bei, lädt den Tisch alle 2 Sekunden neu (Polling) und schickt die
+  3  // Aktionen (Karte, Aufdecken, Neue Runde, Deck, Verlassen).
   4  import { useContext, useEffect, useState } from 'react'
   5  import type { DeckId, ParticipantView, SessionView } from '../types/api.ts'
   6  import { request } from '../api/request.ts'
@@ -1174,8 +1176,8 @@ Tisch laden (Polling mit `useQuery`), Aktionen schicken (`useMutation`) und den 
 
 **Was macht das?** Kommentar und Imports der Hooks, Types und Helper.
 
-**Warum so?** `request` brauchen wir direkt, weil Beitreten und Verlassen in einem Effekt passieren, nicht
-auf Klick.
+**Warum so?** `request` brauchen wir direkt, weil das Beitreten in einem Effekt passiert, nicht auf
+Klick.
 
 **Folien** 07/12
 
@@ -1214,7 +1216,7 @@ auf Klick.
 
 **Folien** 09/36
 
-**Zeilen 23–34** · `client/src/components/PokerTablePage.tsx:23-34`
+**Zeilen 23–35** · `client/src/components/PokerTablePage.tsx:23-35`
 
 ```tsx
  23  export function PokerTablePage({ sessionId, onLeave }: Props) {
@@ -1228,32 +1230,32 @@ auf Klick.
  31
  32    const session = useQuery<SessionView>(url, { pollMs: 2000 })
  33    const change = useMutation('PUT')
- 34
+ 34    const leave = useMutation('DELETE')
+ 35
 ```
 
 **Was macht das?** Name aus dem Context, die Adresse der Session und drei States: eigene `participantId`,
 Fehler beim Beitreten und `myVote`. Dann `useQuery` lädt den Tisch alle 2 Sekunden,
-`useMutation('PUT')` schickt die Aktionen.
+`useMutation('PUT')` schickt die Aktionen, `useMutation('DELETE')` das Verlassen.
 
 **Warum so?** `myVote` braucht es, weil der Server die eigene Karte vor dem Aufdecken nicht mitschickt.
 
 **Folien** 08/22, 09/30
 
-**Zeilen 35–41** · `client/src/components/PokerTablePage.tsx:35-41`
+**Zeilen 36–41** · `client/src/components/PokerTablePage.tsx:36-41`
 
 ```tsx
- 35    // Beitreten beim Öffnen (Mount), Verlassen im Cleanup beim Schliessen (Unmount).
- 36    // StrictMode startet den Effekt in der Entwicklung zweimal. Beitreten ist auf dem Server
- 37    // idempotent (gleicher Name = gleicher Platz), darum sitzen wir trotzdem nur einmal am Tisch.
- 38    useEffect(() => {
- 39      let ignore = false
- 40      let joinedId: string | null = null
+ 36    // Beitreten beim Öffnen (Mount). Verlassen wird beim Klick auf den Button (handleLeave).
+ 37    // StrictMode startet den Effekt in der Entwicklung zweimal. Beitreten ist auf dem Server
+ 38    // idempotent (gleicher Name = gleicher Platz), darum sitzen wir trotzdem nur einmal am Tisch.
+ 39    useEffect(() => {
+ 40      let ignore = false
  41
 ```
 
-**Was macht das?** Beginn des Join-Effekts: `ignore`-Flag und `joinedId` für das Cleanup.
+**Was macht das?** Beginn des Join-Effekts mit dem `ignore`-Flag.
 
-**Warum so?** Beide Variablen gehören zu genau einem Durchlauf des Effekts.
+**Warum so?** Die Variable gehört zu genau einem Durchlauf des Effekts.
 
 **Folien** 09/13 (Effekt beim Mount)
 
@@ -1263,7 +1265,7 @@ Fehler beim Beitreten und `myVote`. Dann `useQuery` lädt den Tisch alle 2 Sekun
  42      async function join() {
  43        const joinUrl = `${url}/participants`
  44        const result = await request<ParticipantView>('POST', joinUrl, { name })
- 45        // Antwort des ersten (aufgeräumten) Durchlaufs ignorieren. Kein Leave schicken:
+ 45        // Antwort des ersten (aufgeräumten) Durchlaufs ignorieren:
  46        // Der zweite Durchlauf hat denselben Platz bekommen.
  47        if (ignore) {
  48          return
@@ -1271,118 +1273,91 @@ Fehler beim Beitreten und `myVote`. Dann `useQuery` lädt den Tisch alle 2 Sekun
 ```
 
 **Was macht das?** `join` schickt `POST /api/sessions/:id/participants` mit dem Namen. Ist `ignore` schon
-gesetzt, wird die Antwort verworfen, ohne Leave.
+gesetzt, wird die Antwort verworfen.
 
 **Warum so?** Im StrictMode läuft der Effekt zweimal. Beide Requests bekommen denselben Platz (der Server
-ist über den Namen idempotent: 201 beim ersten, 200 beim zweiten Mal). Ein Leave für die erste
-Antwort würde diesen gemeinsamen Platz wieder löschen.
+ist über den Namen idempotent: 201 beim ersten, 200 beim zweiten Mal).
 
 **Folien** 09/3, 09/24 (innere `async`-Funktion)
 
 > **Typische Prüfungsfrage:** «Warum sitzt man trotz StrictMode nur einmal am Tisch?» **Antwort:** StrictMode startet den Effekt zweimal, beide schicken `POST …/participants` mit demselben
 > Namen. Der Server gibt beim zweiten Mal denselben Teilnehmer zurück (200 statt 201). Die erste
-> Antwort wird wegen `ignore` verworfen und löst kein Leave aus.
+> Antwort wird wegen `ignore` verworfen.
 
-**Zeilen 50–57** · `client/src/components/PokerTablePage.tsx:50-57`
+**Zeilen 50–56** · `client/src/components/PokerTablePage.tsx:50-56`
 
 ```tsx
  50        if (result.error !== null) {
  51          setJoinError(result.error)
  52          return
  53        }
- 54        joinedId = result.data.id
- 55        setParticipantId(result.data.id)
- 56      }
- 57
+ 54        setParticipantId(result.data.id)
+ 55      }
+ 56
 ```
 
-**Was macht das?** Bei einem Fehler die Meldung speichern. Sonst die ID merken: in `joinedId` für das Cleanup
-und im State für die Anzeige.
+**Was macht das?** Bei einem Fehler die Meldung speichern, sonst die eigene ID im State merken.
 
-**Warum so?** Das Cleanup sieht nur die Variable seines Durchlaufs, nicht den neuen State.
+**Warum so?** Mit der ID finden wir den eigenen Platz, stimmen ab und melden uns wieder ab.
 
-**Zeilen 58–67** · `client/src/components/PokerTablePage.tsx:58-67`
+**Zeilen 57–63** · `client/src/components/PokerTablePage.tsx:57-63`
 
 ```tsx
- 58      join()
- 59
- 60      return () => {
- 61        ignore = true
- 62        if (joinedId !== null) {
- 63          request('DELETE', `${url}/participants/${joinedId}`)
- 64        }
- 65      }
- 66    }, [url, name])
- 67
+ 57      join()
+ 58
+ 59      return () => {
+ 60        ignore = true
+ 61      }
+ 62    }, [url, name])
+ 63
 ```
 
-**Was macht das?** `join()` aufrufen. Das Cleanup setzt `ignore` und schickt `DELETE …/participants/:id`, wenn
-wir beigetreten sind. Dependencies: `url` und `name`.
+**Was macht das?** `join()` aufrufen. Das Cleanup setzt nur `ignore`. Dependencies: `url` und `name`.
 
-**Warum so?** Das Cleanup läuft, wenn die Seite verschwindet (Button «Verlassen»). So gibt es genau einen
-Leave-Request. Im ersten StrictMode-Cleanup ist `joinedId` noch `null`, also kein Leave.
+**Warum so?** Eine Antwort, die nach dem Schliessen ankommt, soll keinen State mehr setzen.
 
 **Folien** 09/15 (Cleanup)
 
-> **Typische Prüfungsfrage:** «Wann wird man vom Tisch abgemeldet?» **Antwort:** Beim Klick auf «Verlassen» setzt `App` die Session-ID auf `null`, `PokerTablePage`
-> verschwindet und das Cleanup schickt `DELETE`. Bei einem Reload oder geschlossenen Tab läuft kein
-> Cleanup, dann bleibt der Platz (Karteileiche); mit demselben Namen bekommt man ihn zurück.
-
-**Zeilen 68–74** · `client/src/components/PokerTablePage.tsx:68-74`
+**Zeilen 64–73** · `client/src/components/PokerTablePage.tsx:64-73`
 
 ```tsx
- 68    // Session gelöscht oder Server neu gestartet («Session not found.»): zurück zur Startseite
- 69    useEffect(() => {
- 70      if (session.error === 'Session not found.') {
- 71        onLeave()
- 72      }
- 73    }, [session.error, onLeave])
- 74
+ 64    // Ohne Platz am Tisch oder ohne geladenen Tisch: Fehlermeldung mit Weg zurück.
+ 65    // «Session not found.» gilt auch mit geladenem Tisch: Die Session wurde gelöscht
+ 66    // oder der Server neu gestartet.
+ 67    let fatalError = joinError
+ 68    if (session.data === null && session.error !== null) {
+ 69      fatalError = session.error
+ 70    }
+ 71    if (session.error === 'Session not found.') {
+ 72      fatalError = session.error
+ 73    }
 ```
 
-**Was macht das?** Kommt beim Laden «Session not found.», weil die Session gelöscht wurde oder der Server neu
-gestartet hat (Daten nur im Arbeitsspeicher), gehen wir zurück zur Startseite: Der Effekt ruft
-`onLeave()` auf. Den Text schickt der Server (`server/src/routes/sessions.ts`).
+**Was macht das?** Bestimmt einen Fehler, der die ganze Seite betrifft: Beitreten gescheitert, der Tisch konnte
+noch nie geladen werden, oder die Session gibt es nicht mehr («Session not found.»). Den Text
+schickt der Server (`server/src/routes/sessions.ts`).
 
-**Warum so?** Ein Tisch ohne Session ist nutzlos. `onLeave` ändert den State von `App`, das darf nicht
-direkt beim Rendern passieren, darum im `useEffect`. Das Leave im Cleanup bekommt danach 404, weil
-die Session schon weg ist; das ist harmlos.
+**Warum so?** Ein Tisch ohne Session ist nutzlos, auch wenn wir noch alte Daten haben. Bei anderen Fehlern
+zeigen wir den alten Tisch mit Meldung weiter.
 
-**Folien** 09/13–14 (`useEffect` mit Dependencies)
+> **Typische Prüfungsfrage:** «Was passiert, wenn jemand die Session löscht, während ich am Tisch sitze?» **Antwort:** Der nächste Poll bekommt 404 «Session not found.». Statt des Tisches sehe ich die Meldung
+> und den Button «Zurück zur Übersicht». Der Name bleibt.
 
-> **Typische Prüfungsfrage:** «Was passiert, wenn jemand die Session löscht, während ich am Tisch sitze?» **Antwort:** Der nächste Poll bekommt 404 «Session not found.». Der Effekt sieht den Fehler und ruft
-> `onLeave()` auf, `App` zeigt die Startseite. Der Name bleibt.
-
-**Zeilen 75–80** · `client/src/components/PokerTablePage.tsx:75-80`
+**Zeilen 74–85** · `client/src/components/PokerTablePage.tsx:74-85`
 
 ```tsx
- 75    // Ohne Platz am Tisch oder ohne geladenen Tisch: Fehlermeldung mit Weg zurück
- 76    let fatalError = joinError
- 77    if (session.data === null && session.error !== null) {
- 78      fatalError = session.error
- 79    }
- 80    if (fatalError !== null) {
-```
-
-**Was macht das?** Bestimmt einen Fehler, der die ganze Seite betrifft: Beitreten gescheitert oder der Tisch
-konnte noch nie geladen werden.
-
-**Warum so?** Gibt es schon Daten, zeigen wir den alten Tisch mit Meldung statt einer Fehlerseite.
-
-**Zeilen 81–91** · `client/src/components/PokerTablePage.tsx:81-91`
-
-```tsx
- 81      return (
- 82        <section>
- 83          <h1>Session {sessionId}</h1>
- 84          <ErrorMessage message={fatalError} />
- 85          <button type="button" className="button" onClick={onLeave}>
- 86            Zurück zur Übersicht
- 87          </button>
- 88        </section>
- 89      )
- 90    }
- 91
+ 74    if (fatalError !== null) {
+ 75      return (
+ 76        <section>
+ 77          <h1>Session {sessionId}</h1>
+ 78          <ErrorMessage message={fatalError} />
+ 79          <button type="button" className="button" onClick={onLeave}>
+ 80            Zurück zur Übersicht
+ 81          </button>
+ 82        </section>
+ 83      )
+ 84    }
+ 85
 ```
 
 **Was macht das?** In diesem Fall: Überschrift, Meldung und «Zurück zur Übersicht».
@@ -1391,38 +1366,38 @@ konnte noch nie geladen werden.
 
 **Folien** 08/7 (früher `return`), 08/37
 
-**Zeilen 92–100** · `client/src/components/PokerTablePage.tsx:92-100`
+**Zeilen 86–94** · `client/src/components/PokerTablePage.tsx:86-94`
 
 ```tsx
- 92    if (participantId === null || session.data === null) {
- 93      return (
- 94        <section>
- 95          <h1>Session {sessionId}</h1>
- 96          <p>Tisch wird geladen …</p>
- 97        </section>
- 98      )
- 99    }
-100
+ 86    if (participantId === null || session.data === null) {
+ 87      return (
+ 88        <section>
+ 89          <h1>Session {sessionId}</h1>
+ 90          <p>Tisch wird geladen …</p>
+ 91        </section>
+ 92      )
+ 93    }
+ 94
 ```
 
 **Was macht das?** Solange die eigene ID oder der Tisch fehlen: «Tisch wird geladen …».
 
 **Warum so?** Sichtbarer Ladezustand.
 
-**Zeilen 101–111** · `client/src/components/PokerTablePage.tsx:101-111`
+**Zeilen 95–105** · `client/src/components/PokerTablePage.tsx:95-105`
 
 ```tsx
-101    const { deck, revealed, participants } = session.data
-102    // Der eigene Platz am Tisch
-103    const me = participants.find(
-104      (participant) => participant.id === participantId,
-105    )
-106    // Eigene Karte nur markieren, solange der Server für uns «hat gewählt» meldet.
-107    // Startet jemand eine neue Runde oder wechselt das Deck, verschwindet die Markierung.
-108    let selectedCard: string | null = null
-109    if (me !== undefined && me.hasVoted) {
-110      selectedCard = myVote
-111    }
+ 95    const { deck, revealed, participants } = session.data
+ 96    // Der eigene Platz am Tisch
+ 97    const me = participants.find(
+ 98      (participant) => participant.id === participantId,
+ 99    )
+100    // Eigene Karte nur markieren, solange der Server für uns «hat gewählt» meldet.
+101    // Startet jemand eine neue Runde oder wechselt das Deck, verschwindet die Markierung.
+102    let selectedCard: string | null = null
+103    if (me !== undefined && me.hasVoted) {
+104      selectedCard = myVote
+105    }
 ```
 
 **Was macht das?** Daten aus dem Tisch holen (Destructuring), den eigenen Platz mit `find` suchen. Die eigene
@@ -1437,14 +1412,14 @@ und die Markierung verschwindet, obwohl `myVote` noch die alte Karte enthält.
 > schickt die Stimme vor dem Aufdecken nicht. Markiert wird sie nur, wenn der Server für uns
 > `hasVoted: true` meldet.
 
-**Zeilen 112–116** · `client/src/components/PokerTablePage.tsx:112-116`
+**Zeilen 106–110** · `client/src/components/PokerTablePage.tsx:106-110`
 
 ```tsx
-112    // Wie viele haben schon eine Karte gewählt?
-113    const voteCount = participants.filter(
-114      (participant) => participant.hasVoted,
-115    ).length
-116
+106    // Wie viele haben schon eine Karte gewählt?
+107    const voteCount = participants.filter(
+108      (participant) => participant.hasVoted,
+109    ).length
+110
 ```
 
 **Was macht das?** `voteCount` zählt mit `filter`, wie viele schon eine Karte gewählt haben.
@@ -1454,15 +1429,15 @@ und die Markierung verschwindet, obwohl `myVote` noch die alte Karte enthält.
 
 **Folien** 06/16 (`filter`)
 
-**Zeilen 117–122** · `client/src/components/PokerTablePage.tsx:117-122`
+**Zeilen 111–116** · `client/src/components/PokerTablePage.tsx:111-116`
 
 ```tsx
-117    async function handleCardClick(card: string) {
-118      // Ein zweiter Klick auf die gewählte Karte nimmt sie zurück (null)
-119      let vote: string | null = card
-120      if (card === selectedCard) {
-121        vote = null
-122      }
+111    async function handleCardClick(card: string) {
+112      // Ein zweiter Klick auf die gewählte Karte nimmt sie zurück (null)
+113      let vote: string | null = card
+114      if (card === selectedCard) {
+115        vote = null
+116      }
 ```
 
 **Was macht das?** Klick auf eine Karte: Ist es schon die gewählte Karte, wird `null` geschickt (Karte
@@ -1470,19 +1445,19 @@ zurücknehmen).
 
 **Warum so?** Der Server kennt `{ "vote": null }` zum Zurücknehmen.
 
-**Zeilen 123–132** · `client/src/components/PokerTablePage.tsx:123-132`
+**Zeilen 117–126** · `client/src/components/PokerTablePage.tsx:117-126`
 
 ```tsx
-123      const result = await change.send(
-124        `${url}/participants/${participantId}/vote`,
-125        { vote },
-126      )
-127      if (result.error === null) {
-128        setMyVote(vote)
-129      }
-130      session.refetch()
-131    }
-132
+117      const result = await change.send(
+118        `${url}/participants/${participantId}/vote`,
+119        { vote },
+120      )
+121      if (result.error === null) {
+122        setMyVote(vote)
+123      }
+124      session.refetch()
+125    }
+126
 ```
 
 **Was macht das?** `PUT …/participants/:id/vote` mit `{ vote }`. Bei Erfolg `myVote` setzen, danach den Tisch
@@ -1492,20 +1467,20 @@ sofort neu laden.
 
 **Folien** 02/11 (PUT)
 
-**Zeilen 133–143** · `client/src/components/PokerTablePage.tsx:133-143`
+**Zeilen 127–137** · `client/src/components/PokerTablePage.tsx:127-137`
 
 ```tsx
-133    // true = aufdecken, false = neue Runde (der Server löscht dann alle Stimmen)
-134    async function sendRevealed(value: boolean) {
-135      await change.send(`${url}/revealed`, { revealed: value })
-136      session.refetch()
-137    }
-138
-139    async function handleDeckChange(newDeck: DeckId) {
-140      await change.send(`${url}/deck`, { deck: newDeck })
-141      session.refetch()
-142    }
-143
+127    // true = aufdecken, false = neue Runde (der Server löscht dann alle Stimmen)
+128    async function sendRevealed(value: boolean) {
+129      await change.send(`${url}/revealed`, { revealed: value })
+130      session.refetch()
+131    }
+132
+133    async function handleDeckChange(newDeck: DeckId) {
+134      await change.send(`${url}/deck`, { deck: newDeck })
+135      session.refetch()
+136    }
+137
 ```
 
 **Was macht das?** `sendRevealed(true)` deckt auf, `sendRevealed(false)` startet eine neue Runde; `handleDeckChange`
@@ -1515,19 +1490,45 @@ wechselt das Deck. Danach jeweils `refetch`.
 
 **Folien** 02/11 (PUT)
 
-**Zeilen 144–153** · `client/src/components/PokerTablePage.tsx:144-153`
+**Zeilen 138–147** · `client/src/components/PokerTablePage.tsx:138-147`
 
 ```tsx
-144    return (
-145      <section className="poker-table-page">
-146        <h1>Session {sessionId}</h1>
+138    // Zuerst auf dem Server abmelden, dann zurück zur Startseite.
+139    // Klappt das Abmelden nicht, bleiben wir hier und zeigen den Fehler.
+140    async function handleLeave() {
+141      const result = await leave.send(`${url}/participants/${participantId}`)
+142      if (result.error !== null) {
+143        return
+144      }
+145      onLeave()
+146    }
 147
-148        <div className="poker-table-page__toolbar">
-149          <DeckSwitcher
-150            deck={deck}
-151            disabled={change.isLoading}
-152            onChange={handleDeckChange}
-153          />
+```
+
+**Was macht das?** `handleLeave` schickt `DELETE …/participants/:id`. Nur bei Erfolg ruft es `onLeave()` auf, und
+`App` zeigt die Startseite.
+
+**Warum so?** Im Cleanup liefe der Request erst, wenn die Seite schon weg ist; einen Fehler sähe niemand.
+
+**Folien** 02/11 (DELETE), 08/40
+
+> **Typische Prüfungsfrage:** «Wann wird man vom Tisch abgemeldet?» **Antwort:** Beim Klick auf «Verlassen». Der Server entfernt die Person, danach setzt `App` die
+> Session-ID auf `null`. Bei einem Reload oder geschlossenen Tab wird nichts geschickt, dann bleibt
+> der Platz (Karteileiche); mit demselben Namen bekommt man ihn zurück.
+
+**Zeilen 148–157** · `client/src/components/PokerTablePage.tsx:148-157`
+
+```tsx
+148    return (
+149      <section className="poker-table-page">
+150        <h1>Session {sessionId}</h1>
+151
+152        <div className="poker-table-page__toolbar">
+153          <DeckSwitcher
+154            deck={deck}
+155            disabled={change.isLoading}
+156            onChange={handleDeckChange}
+157          />
 ```
 
 **Was macht das?** Beginn der Anzeige: Überschrift und Werkzeugleiste mit dem `DeckSwitcher`.
@@ -1537,53 +1538,65 @@ Up).
 
 **Folien** 08/25–27
 
-**Zeilen 154–162** · `client/src/components/PokerTablePage.tsx:154-162`
+**Zeilen 158–167** · `client/src/components/PokerTablePage.tsx:158-167`
 
 ```tsx
-154          <button
-155            type="button"
-156            className="button button--secondary"
-157            onClick={onLeave}
-158          >
-159            Verlassen
-160          </button>
-161        </div>
-162
-```
-
-**Was macht das?** Button «Verlassen»: ruft `onLeave` auf.
-
-**Warum so?** Nur die Ansicht wechselt; das Abmelden macht das Cleanup des Join-Effekts.
-
-**Zeilen 163–167** · `client/src/components/PokerTablePage.tsx:163-167`
-
-```tsx
-163        {session.error !== null && (
-164          <ErrorMessage message={`${session.error} Neuer Versuch läuft …`} />
-165        )}
-166        {change.error !== null && <ErrorMessage message={change.error} />}
+158          <button
+159            type="button"
+160            className="button button--secondary"
+161            disabled={leave.isLoading}
+162            onClick={handleLeave}
+163          >
+164            {leave.isLoading ? 'Wird verlassen …' : 'Verlassen'}
+165          </button>
+166        </div>
 167
 ```
 
-**Was macht das?** Fehler beim Polling oder bei einer Aktion erscheinen über dem Tisch.
+**Was macht das?** Button «Verlassen»: ruft `handleLeave` auf. Während des Requests ist er gesperrt und zeigt
+«Wird verlassen …».
 
-**Warum so?** Der Tisch bleibt sichtbar und bedienbar, das Polling versucht es weiter.
+**Warum so?** Sichtbarer Ladezustand, und niemand klickt zweimal.
+
+**Zeilen 168–180** · `client/src/components/PokerTablePage.tsx:168-180`
+
+```tsx
+168        {session.error !== null && (
+169          <ErrorMessage message={`${session.error} Neuer Versuch läuft …`} />
+170        )}
+171        {change.error !== null && <ErrorMessage message={change.error} />}
+172        {leave.error !== null && (
+173          <div>
+174            <ErrorMessage message={`Verlassen fehlgeschlagen: ${leave.error}`} />
+175            <button type="button" className="button" onClick={onLeave}>
+176              Trotzdem zur Übersicht
+177            </button>
+178          </div>
+179        )}
+180
+```
+
+**Was macht das?** Fehler beim Polling, bei einer Aktion oder beim Verlassen erscheinen über dem Tisch. Scheitert
+das Verlassen, gibt es dazu den Button «Trotzdem zur Übersicht».
+
+**Warum so?** Der Tisch bleibt sichtbar und bedienbar, das Polling versucht es weiter. Ist der Server weg,
+kommt man trotzdem zur Startseite.
 
 **Folien** 08/7 (`&&`)
 
-**Zeilen 168–177** · `client/src/components/PokerTablePage.tsx:168-177`
+**Zeilen 181–190** · `client/src/components/PokerTablePage.tsx:181-190`
 
 ```tsx
-168        <ul className="poker-table-page__seats">
-169          {participants.map((participant) => (
-170            <ParticipantSeat
-171              key={participant.id}
-172              participant={participant}
-173              isOwn={participant.id === participantId}
-174            />
-175          ))}
-176        </ul>
-177
+181        <ul className="poker-table-page__seats">
+182          {participants.map((participant) => (
+183            <ParticipantSeat
+184              key={participant.id}
+185              participant={participant}
+186              isOwn={participant.id === participantId}
+187            />
+188          ))}
+189        </ul>
+190
 ```
 
 **Was macht das?** Die Plätze mit `map`, pro Person ein `ParticipantSeat` mit `key` und `isOwn`.
@@ -1592,17 +1605,17 @@ Up).
 
 **Folien** 08/30–31
 
-**Zeilen 178–185** · `client/src/components/PokerTablePage.tsx:178-185`
+**Zeilen 191–198** · `client/src/components/PokerTablePage.tsx:191-198`
 
 ```tsx
-178        <div className="poker-table-page__felt">
-179          {revealed ? (
-180            <RoundResult participants={participants} deck={deck} />
-181          ) : (
-182            <p>
-183              {voteCount} von {participants.length} haben gewählt
-184            </p>
-185          )}
+191        <div className="poker-table-page__felt">
+192          {revealed ? (
+193            <RoundResult participants={participants} deck={deck} />
+194          ) : (
+195            <p>
+196              {voteCount} von {participants.length} haben gewählt
+197            </p>
+198          )}
 ```
 
 **Was macht das?** Mitte des Tisches: aufgedeckt → `RoundResult`, sonst «x von y haben gewählt».
@@ -1611,20 +1624,20 @@ Up).
 
 **Folien** 07/15, 08/37
 
-**Zeilen 186–196** · `client/src/components/PokerTablePage.tsx:186-196`
+**Zeilen 199–209** · `client/src/components/PokerTablePage.tsx:199-209`
 
 ```tsx
-186          <div className="poker-table-page__controls">
-187            {!revealed && (
-188              <button
-189                type="button"
-190                className="button"
-191                disabled={voteCount === 0 || change.isLoading}
-192                onClick={() => sendRevealed(true)}
-193              >
-194                Karten aufdecken
-195              </button>
-196            )}
+199          <div className="poker-table-page__controls">
+200            {!revealed && (
+201              <button
+202                type="button"
+203                className="button"
+204                disabled={voteCount === 0 || change.isLoading}
+205                onClick={() => sendRevealed(true)}
+206              >
+207                Karten aufdecken
+208              </button>
+209            )}
 ```
 
 **Was macht das?** «Karten aufdecken», nur vor dem Aufdecken sichtbar und gesperrt, solange niemand gewählt hat
@@ -1634,38 +1647,38 @@ oder eine Aktion läuft.
 
 **Folien** 04/9 (`disabled`), 08/40
 
-**Zeilen 197–207** · `client/src/components/PokerTablePage.tsx:197-207`
+**Zeilen 210–220** · `client/src/components/PokerTablePage.tsx:210-220`
 
 ```tsx
-197            <button
-198              type="button"
-199              className="button button--secondary"
-200              disabled={change.isLoading}
-201              onClick={() => sendRevealed(false)}
-202            >
-203              Neue Runde
-204            </button>
-205          </div>
-206        </div>
-207
+210            <button
+211              type="button"
+212              className="button button--secondary"
+213              disabled={change.isLoading}
+214              onClick={() => sendRevealed(false)}
+215            >
+216              Neue Runde
+217            </button>
+218          </div>
+219        </div>
+220
 ```
 
 **Was macht das?** «Neue Runde», immer sichtbar.
 
 **Warum so?** Schickt `revealed: false`; der Server löscht dann alle Stimmen.
 
-**Zeilen 208–216** · `client/src/components/PokerTablePage.tsx:208-216`
+**Zeilen 221–229** · `client/src/components/PokerTablePage.tsx:221-229`
 
 ```tsx
-208        <CardDeck
-209          deck={deck}
-210          selected={selectedCard}
-211          disabled={revealed || change.isLoading}
-212          onCardClick={handleCardClick}
-213        />
-214      </section>
-215    )
-216  }
+221        <CardDeck
+222          deck={deck}
+223          selected={selectedCard}
+224          disabled={revealed || change.isLoading}
+225          onCardClick={handleCardClick}
+226        />
+227      </section>
+228    )
+229  }
 ```
 
 **Was macht das?** Die eigenen Karten: Deck, markierte Karte, gesperrt nach dem Aufdecken oder während einer
@@ -2140,8 +2153,8 @@ neue Arrays; die Props werden nicht verändert.
 **Zeilen 76–83** · `client/src/logic/estimate.ts:76-83`
 
 ```ts
- 76    // Konsens: mindestens zwei Stimmen, und alle sind gleich
- 77    let consensus = votes.length >= 2
+ 76    // Konsens: mindestens zwei Personen, alle haben gewählt, und alle Stimmen sind gleich
+ 77    let consensus = votes.length >= 2 && votes.length === participants.length
  78    for (const vote of votes) {
  79      if (vote !== votes[0]) {
  80        consensus = false
@@ -2150,9 +2163,10 @@ neue Arrays; die Props werden nicht verändert.
  83
 ```
 
-**Was macht das?** Konsens: mindestens zwei Stimmen, und alle sind gleich wie die erste.
+**Was macht das?** Konsens: mindestens zwei Stimmen, gleich viele Stimmen wie Personen am Tisch, und alle sind
+gleich wie die erste.
 
-**Warum so?** Eine einzelne Stimme ist noch keine Einigkeit.
+**Warum so?** Die Meldung heisst «Alle haben X gewählt». Fehlt eine Stimme, wäre das falsch.
 
 **Zeilen 84–93** · `client/src/logic/estimate.ts:84-93`
 
@@ -2376,13 +2390,13 @@ fehlt oder doppelt erklärt ist, und `--check` meldet, sobald sich der Code geä
 | `client/src/components/Input.tsx` | 17 | 2 |
 | `client/src/components/ErrorMessage.tsx` | 15 | 2 |
 | `client/src/components/HomePage.tsx` | 124 | 14 |
-| `client/src/components/PokerTablePage.tsx` | 216 | 25 |
+| `client/src/components/PokerTablePage.tsx` | 229 | 25 |
 | `client/src/components/ParticipantSeat.tsx` | 30 | 3 |
 | `client/src/components/CardDeck.tsx` | 43 | 5 |
 | `client/src/components/DeckSwitcher.tsx` | 45 | 5 |
 | `client/src/logic/estimate.ts` | 102 | 13 |
 | `client/src/components/RoundResult.tsx` | 40 | 6 |
-| **Summe** | **927** | **106** |
+| **Summe** | **940** | **106** |
 
 **Zum Üben:** Eine zufällige Zeile aus einer Datei wählen, im Editor öffnen und ohne Nachlesen
 erklären: Was macht sie, warum steht sie da? Erst dann vergleichen.

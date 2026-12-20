@@ -99,7 +99,7 @@ export function HomePage({ onJoin }: Props) {
                     <button
                       type="button"
                       className="button"
-                      disabled={!isNameValid}
+                      disabled={!isNameValid || create.isLoading}
                       onClick={() => onJoin(session.id)}
                     >
                       Beitreten

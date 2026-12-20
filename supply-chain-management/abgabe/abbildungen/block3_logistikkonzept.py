@@ -24,16 +24,16 @@ def text(x, y, t, groesse=16, farbe="#1b1b1b", gewicht="normal"):
 def block(x, y, w, h, titel, zeilen, fill, stroke, titelfarbe="#1b1b1b"):
     teile.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill}" '
                  f'stroke="{stroke}" stroke-width="2"/>')
-    text(x + w / 2, y + 32, titel, 17, titelfarbe, "bold")
+    text(x + w / 2, y + 32, titel, 21, titelfarbe, "bold")
     for i, z in enumerate(zeilen):
-        text(x + w / 2, y + 64 + i * 23, z, 14.5)
+        text(x + w / 2, y + 72 + i * 23, z, 18)
 
 
 # Dach: Leitbild und Ziele
 teile.append(f'<polygon points="60,230 700,40 1340,230" fill="{BLAU}"/>')
 text(700, 135, "Leitbild «Fluss statt Bestand»", 26, "white", "bold")
-text(700, 170, "Bestandspotenzial 30–41 %  ·  Liefertreue ≥ 95 %  ·  Lieferzeit auf Wettbewerbsniveau", 16, "white")
-text(700, 198, "Kosten und Personal senken durch Automatisierung und Make-or-Buy", 16, "white")
+text(700, 170, "Bestandspotenzial 30–41 %  ·  Liefertreue ≥ 95 %  ·  Lieferzeit auf Wettbewerbsniveau", 18.5, "white")
+text(700, 198, "Kosten und Personal senken durch Automatisierung und Make-or-Buy", 18.5, "white")
 
 # Säulen
 saeulen = [
@@ -48,16 +48,16 @@ for i, (titel, titel2, zeilen) in enumerate(saeulen):
     x = x0 + i * (w + gap)
     teile.append(f'<rect x="{x}" y="250" width="{w}" height="300" rx="8" fill="#DEEAF6" '
                  f'stroke="{BLAU}" stroke-width="2"/>')
-    text(x + w / 2, 285, titel, 18, BLAU, "bold")
-    text(x + w / 2, 310, titel2, 18, BLAU, "bold")
+    text(x + w / 2, 285, titel, 22, BLAU, "bold")
+    text(x + w / 2, 313, titel2, 22, BLAU, "bold")
     for j, z in enumerate(zeilen):
-        text(x + w / 2, 370 + j * 40, z, 15.5)
+        text(x + w / 2, 370 + j * 40, z, 20)
 
 # Fundament
-fund = [("Standardisierung", "Behälter, Regelkreise, Arbeitsplätze"),
+fund = [("Standardisierung", "Behälter, Regelkreise"),
         ("Daten und EDI", "≈ 96 % der Positionen EDI-fähig"),
         ("Qualität und KVP", "QSV, Poka-Yoke, Kaizen"),
-        ("Kennzahlen-Cockpit", "Umschlag, Reichweite, DLZ, Liefertreue")]
+        ("Kennzahlen-Cockpit", "Umschlag, DLZ, Liefertreue")]
 fw = 298
 for i, (t1, t2) in enumerate(fund):
     x = 70 + i * (fw + 24)
@@ -65,8 +65,8 @@ for i, (t1, t2) in enumerate(fund):
 
 teile.append(f'<rect x="60" y="700" width="1280" height="56" rx="6" fill="#F2F2F2" stroke="{GRAU}"/>')
 text(700, 735, "Umsetzung in drei Phasen (Roadmap im Gesamtkonzept) · Risiken: Kanban-Störanfälligkeit, "
-     "Lieferantenabhängigkeit, Importroute", 15, "#333")
-text(700, 795, "Lean (Endgeräte) · reaktiv (Anlagenbau) · agil über modulare Standard-SFG", 15, ORANGE, "bold")
+     "Lieferanten, Importroute", 18, "#333")
+text(700, 795, "Lean (Endgeräte) · reaktiv (Anlagenbau) · agil über modulare Standard-SFG", 20, ORANGE, "bold")
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{B}" height="{H}" viewBox="0 0 {B} {H}"
  font-family="{FONT}">

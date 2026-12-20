@@ -24,7 +24,7 @@ if font_dir:
 plt.rcParams["font.family"] = ["Liberation Sans", "DejaVu Sans"]
 plt.rcParams["font.size"] = 8
 
-fig, ax = plt.subplots(figsize=(10, 5.2))
+fig, ax = plt.subplots(figsize=(8.4, 5.2))
 ax.set_xlim(0, 100)
 ax.set_ylim(0, 52)
 ax.axis("off")
@@ -48,7 +48,7 @@ def arrow(p1, p2, style, label=None, lpos=0.5, dy=0.9, rad=0.0):
     if label:
         x = p1[0] + (p2[0] - p1[0]) * lpos
         y = p1[1] + (p2[1] - p1[1]) * lpos + dy
-        ax.text(x, y, label, ha="center", va="bottom", fontsize=6.8, color=style["color"])
+        ax.text(x, y, label, ha="center", va="bottom", fontsize=7.6, color=style["color"])
 
 
 # Spaltenköpfe
@@ -56,7 +56,7 @@ for x, t in [(9, "Werk Indien"), (37, "Umschlag / Hub"), (62, "Zielregion"), (88
     ax.text(x, 50.5, t, ha="center", fontsize=9.5, weight="bold", color=BLAU)
 
 box(1, 20, 16, 12, "Werk Indien\nVersand\nFertigware", bold=True, lw=1.8)
-box(26, 34, 22, 6, "Flughafen Indien\n(Abflugslot ab Auftragsfreigabe)")
+box(26, 34, 22, 6, "Flughafen Indien\n(fester Abflugslot)")
 box(26, 21, 22, 6, "Indischer Westhafen\n(Mundra / Nhava Sheva)")
 box(26, 8, 22, 6, "Jebel Ali → Al Maktoum\n(Sea-Air-Umschlag Dubai)")
 box(53, 24, 18, 6, "Regionallager\nNaher Osten", fc=HELLGRUEN, ec=GRUEN)
@@ -72,25 +72,25 @@ arrow((48.5, 38), (76.6, 43.5), LUFT, "Luftfracht direkt, Express (W1)", lpos=0.
 # Eigenlabel
 arrow((17.5, 26), (25.6, 24), SEE)
 arrow((48.5, 25.5), (52.6, 26.5), SEE)
-ax.text(49.6, 29.2, "See (W5)", fontsize=6.8, color=BLAU, ha="center")
+ax.text(47.6, 29.2, "See (W5)", fontsize=7.6, color=BLAU, ha="center")
 arrow((71.5, 28), (76.6, 30.5), dict(color=GRUEN, ls="-"))
-ax.text(74, 25.6, "ab Bestand", fontsize=6.8, color=GRUEN, ha="center")
+ax.text(74, 22, "ab Bestand", fontsize=7.6, color=GRUEN, ha="center")
 arrow((48.5, 36), (76.6, 32.5), LUFT, "Eilaufträge / ausserhalb Region", lpos=0.5, dy=1.5)
 # OEM
-arrow((48.5, 22), (76.6, 17.5), SEE, "Seefracht Grundlast (W3)", lpos=0.62, dy=-2.8)
+arrow((48.5, 22), (76.6, 17.5), SEE, "Seefracht Grundlast (W3)", lpos=0.35, dy=-4.4)
 arrow((17.5, 22), (25.6, 11), SEAAIR)
-arrow((48.5, 11), (76.6, 16), SEAAIR, "Sea-Air für Spitzen (W4)", lpos=0.6, dy=-2.8)
+arrow((48.5, 11), (76.6, 16), SEAAIR, "Sea-Air für Spitzen (W4)", lpos=0.62, dy=-4.3)
 # Indien
 ax.plot([9, 9, 60], [19.6, 4.6, 4.6], color=GRAU, lw=1.5)
 arrow((60, 4.6), (76.6, 5.4), LKW)
-ax.text(62, 2.4, "LKW direkt (einstufig)", fontsize=6.8, color=GRAU, ha="center")
+ax.text(62, 2.4, "LKW direkt (einstufig)", fontsize=7.6, color=GRAU, ha="center")
 
 legend = [Line2D([0], [0], color=ORANGE, lw=1.6, label="Luftfracht"),
           Line2D([0], [0], color=BLAU, lw=1.6, label="Seefracht"),
           Line2D([0], [0], color=BLAU, lw=1.6, ls="--", label="Sea-Air"),
-          Line2D([0], [0], color=GRUEN, lw=1.6, label="Auslieferung ab Regionallager"),
+          Line2D([0], [0], color=GRUEN, lw=1.6, label="ab Regionallager"),
           Line2D([0], [0], color=GRAU, lw=1.6, label="Strasse")]
-ax.legend(handles=legend, loc="upper center", bbox_to_anchor=(0.5, 0.02), frameon=False, fontsize=7, ncol=5)
+ax.legend(handles=legend, loc="upper center", bbox_to_anchor=(0.5, 0.02), frameon=False, fontsize=7.6, ncol=5, columnspacing=1.2)
 
 out = Path(__file__).with_suffix("")
 fig.savefig(f"{out}.png", dpi=220, bbox_inches="tight")

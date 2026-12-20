@@ -1,6 +1,6 @@
 // Der Pokertisch einer Session. Benutzt von App.tsx, sobald eine Session aktiv ist.
-// Tritt beim Öffnen bei, verlässt die Session beim Schliessen, lädt den Tisch alle
-// 2 Sekunden neu (Polling) und schickt die Aktionen (Karte, Aufdecken, Neue Runde, Deck).
+// Tritt beim Öffnen bei, lädt den Tisch alle 2 Sekunden neu (Polling) und schickt die
+// Aktionen (Karte, Aufdecken, Neue Runde, Deck, Verlassen).
 import { useContext, useEffect, useState } from 'react'
 import type { DeckId, ParticipantView, SessionView } from '../types/api.ts'
 import { request } from '../api/request.ts'
@@ -31,18 +31,18 @@ export function PokerTablePage({ sessionId, onLeave }: Props) {
 
   const session = useQuery<SessionView>(url, { pollMs: 2000 })
   const change = useMutation('PUT')
+  const leave = useMutation('DELETE')
 
-  // Beitreten beim Öffnen (Mount), Verlassen im Cleanup beim Schliessen (Unmount).
+  // Beitreten beim Öffnen (Mount). Verlassen wird beim Klick auf den Button (handleLeave).
   // StrictMode startet den Effekt in der Entwicklung zweimal. Beitreten ist auf dem Server
   // idempotent (gleicher Name = gleicher Platz), darum sitzen wir trotzdem nur einmal am Tisch.
   useEffect(() => {
     let ignore = false
-    let joinedId: string | null = null
 
     async function join() {
       const joinUrl = `${url}/participants`
       const result = await request<ParticipantView>('POST', joinUrl, { name })
-      // Antwort des ersten (aufgeräumten) Durchlaufs ignorieren. Kein Leave schicken:
+      // Antwort des ersten (aufgeräumten) Durchlaufs ignorieren:
       // Der zweite Durchlauf hat denselben Platz bekommen.
       if (ignore) {
         return
@@ -51,7 +51,6 @@ export function PokerTablePage({ sessionId, onLeave }: Props) {
         setJoinError(result.error)
         return
       }
-      joinedId = result.data.id
       setParticipantId(result.data.id)
     }
 
@@ -59,22 +58,17 @@ export function PokerTablePage({ sessionId, onLeave }: Props) {
 
     return () => {
       ignore = true
-      if (joinedId !== null) {
-        request('DELETE', `${url}/participants/${joinedId}`)
-      }
     }
   }, [url, name])
 
-  // Session gelöscht oder Server neu gestartet («Session not found.»): zurück zur Startseite
-  useEffect(() => {
-    if (session.error === 'Session not found.') {
-      onLeave()
-    }
-  }, [session.error, onLeave])
-
-  // Ohne Platz am Tisch oder ohne geladenen Tisch: Fehlermeldung mit Weg zurück
+  // Ohne Platz am Tisch oder ohne geladenen Tisch: Fehlermeldung mit Weg zurück.
+  // «Session not found.» gilt auch mit geladenem Tisch: Die Session wurde gelöscht
+  // oder der Server neu gestartet.
   let fatalError = joinError
   if (session.data === null && session.error !== null) {
+    fatalError = session.error
+  }
+  if (session.error === 'Session not found.') {
     fatalError = session.error
   }
   if (fatalError !== null) {
@@ -141,6 +135,16 @@ export function PokerTablePage({ sessionId, onLeave }: Props) {
     session.refetch()
   }
 
+  // Zuerst auf dem Server abmelden, dann zurück zur Startseite.
+  // Klappt das Abmelden nicht, bleiben wir hier und zeigen den Fehler.
+  async function handleLeave() {
+    const result = await leave.send(`${url}/participants/${participantId}`)
+    if (result.error !== null) {
+      return
+    }
+    onLeave()
+  }
+
   return (
     <section className="poker-table-page">
       <h1>Session {sessionId}</h1>
@@ -154,9 +158,10 @@ export function PokerTablePage({ sessionId, onLeave }: Props) {
         <button
           type="button"
           className="button button--secondary"
-          onClick={onLeave}
+          disabled={leave.isLoading}
+          onClick={handleLeave}
         >
-          Verlassen
+          {leave.isLoading ? 'Wird verlassen …' : 'Verlassen'}
         </button>
       </div>
 
@@ -164,6 +169,14 @@ export function PokerTablePage({ sessionId, onLeave }: Props) {
         <ErrorMessage message={`${session.error} Neuer Versuch läuft …`} />
       )}
       {change.error !== null && <ErrorMessage message={change.error} />}
+      {leave.error !== null && (
+        <div>
+          <ErrorMessage message={`Verlassen fehlgeschlagen: ${leave.error}`} />
+          <button type="button" className="button" onClick={onLeave}>
+            Trotzdem zur Übersicht
+          </button>
+        </div>
+      )}
 
       <ul className="poker-table-page__seats">
         {participants.map((participant) => (

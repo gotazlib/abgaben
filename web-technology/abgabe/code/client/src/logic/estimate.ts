@@ -73,8 +73,8 @@ export function calculateEstimate(
     }
   }
 
-  // Konsens: mindestens zwei Stimmen, und alle sind gleich
-  let consensus = votes.length >= 2
+  // Konsens: mindestens zwei Personen, alle haben gewählt, und alle Stimmen sind gleich
+  let consensus = votes.length >= 2 && votes.length === participants.length
   for (const vote of votes) {
     if (vote !== votes[0]) {
       consensus = false

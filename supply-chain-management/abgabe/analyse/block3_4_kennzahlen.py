@@ -12,6 +12,9 @@ Liest material/Daten-ABC-Analyse-Grofu.xls (Blatt «RM + ABC») und schreibt
     analyse/block4_lagervarianten.csv
     analyse/block4_kommissioniervarianten.csv
     analyse/block4_kennzahlen.csv
+    analyse/nwa_kritische_szenarien.csv
+    analyse/block3_lieferzeit_schwellen.csv
+    analyse/block1_vergleich_v2_v3.csv
 Alle Fallstudienwerte sind unten als Konstanten mit Seitenangabe hinterlegt,
 eigene Annahmen sind als ANNAHME markiert.
 """
@@ -54,6 +57,8 @@ BEHAELTER_PICKMENGEN = (5, 1)  # ANNAHME A27: Pickmengen je Kanban-Behälter (Ba
 VOLLKOSTEN_STELLE_INR = (200_000, 250_000)  # ANNAHME A6: Vollkosten je Stelle und Jahr
 NETTO_BEISPIEL_MIO = (50, 100, 140)          # Rechenbeispiel Nettoeinsparung, keine Prognose
 INVESTITION_BEISPIEL_MIO = (250, 500, 1000)  # Rechenbeispiel Investition, keine Offerte
+MEHRKOSTEN_V3_MIO = (5, 10, 20)              # ANNAHME A38: Rechenbeispiel, keine Offerte
+IMPORTANTEIL_WERT = 0.027                    # Wertanteil Overseas aus der ABC-Analyse
 
 
 def abc_daten():
@@ -117,14 +122,14 @@ def lieferzeitmodell():
     Basiszeit = Endmontage + Luftfracht. Die Zusatzzeit im Ist ist unbekannt:
       (a) interne Wiederbereitstellung 3 AT Vorlauf (Fallstudie S. 3) + SFG-Fertigung,
       (b) frühere Rechnung mit Verweildauer Lager 2 + Umlagerung + SFG-Fertigung
-          (Reichweite ist keine Wiederbeschaffungszeit, deshalb nur als Obergrenze).
+          (Reichweite ist keine Wiederbeschaffungszeit, deshalb nur als Extremfall).
     Soll: Anteil mit Fehlteil = 1 − 0,98^n, Zusatzzeit = Material ab Zentrallager + SFG-Fertigung.
     """
     endmontage, transport, sfg_fertigung = 2, 2, 3          # AT, Annahme A18
     basis = endmontage + transport
     zusatz_ist = {
         "(a) Vorlauf 3 AT + SFG-Fertigung": (DISPO_VORLAUF_AT + sfg_fertigung,) * 2,
-        "(b) Verweildauer Lager 2 + Umlagerung + SFG-Fertigung (Obergrenze)": tuple(
+        "(b) Verweildauer Lager 2 + Umlagerung + SFG-Fertigung (Extremfall)": tuple(
             L1_L2_TRANSFER_AT + at + sfg_fertigung for at in L2_IST_AT_SPANNE),
     }
     zusatz_soll = SUPERMARKT_AT + sfg_fertigung
@@ -142,6 +147,77 @@ def lieferzeitmodell():
             zeilen.append(zeile)
     df = pd.DataFrame(zeilen)
     df.to_csv(OUT / "block3_lieferzeitmodell.csv", index=False)
+    return df
+
+
+def lieferzeit_schwellen():
+    """Ab welchem heutigen Fehlteilanteil reicht Szenario (a) für das Ziel −23 % bzw. −33 %?
+
+    Soll = Ist · (1 − Ziel) mit Ist = Basis + Anteil · Zusatzzeit, nach dem Anteil aufgelöst.
+    """
+    basis, zusatz_ist, zusatz_soll = 4, DISPO_VORLAUF_AT + 3, SUPERMARKT_AT + 3   # A18
+    zeilen = []
+    for ziel in (0.23, 0.33):
+        zeile = {"Ziel Verkürzung": ziel}
+        for n in (1, 5, 10):
+            soll = basis + (1 - LIEFERBEREITSCHAFT_SM ** n) * zusatz_soll
+            zeile[f"nötiger Ist-Anteil n={n}"] = round((soll / (1 - ziel) - basis) / zusatz_ist, 3)
+        zeilen.append(zeile)
+    df = pd.DataFrame(zeilen)
+    df.to_csv(OUT / "block3_lieferzeit_schwellen.csv", index=False)
+    return df
+
+
+def kritische_szenarien():
+    """Nutzwertanalysen mit schlechteren Punkten für die Vorzugsvariante (Gewichte unverändert)."""
+    faelle = {
+        "Importroute (V3)": (
+            (.25, .20, .20, .10, .15, .10), (4, 4, 5, 3, 4, 2), {"V2": (3, 3, 3, 3, 4, 4)},
+            # Kriterien: 0 Lieferzeit, 1 Kosten, 2 Bestand, 3 Flexibilität, 4 Risiken, 5 Umsetzbarkeit
+            [{0: 3}, {4: 3}, {1: 3}, {2: 4}, {1: 3, 4: 3}, {0: 3, 1: 3, 2: 4}, {0: 3, 1: 3, 2: 4, 4: 3}]),
+        "Anlagenbau (Insel)": (
+            (.40, .35, .15, .10), (4, 4, 4, 3), {"Werkstatt": (1, 5, 4, 5), "Fliess": (3, 1, 5, 1)},
+            [{0: 3}, {0: 3, 1: 3}]),
+        "Endgeräte (Fliess)": (
+            (.35, .25, .20, .20), (5, 5, 4, 1), {"Werkstatt": (2, 1, 1, 5), "Insel": (3, 4, 4, 3)},
+            [{0: 4}, {0: 4, 1: 4}]),
+        "SFG neues Werk (Insel)": (
+            (.30, .25, .25, .20), (4, 4, 4, 4), {"Werkstatt": (1, 1, 5, 4), "Fliess": (5, 4, 1, 5)},
+            [{3: 3}, {0: 3}]),
+        "Lagerstruktur (L2)": (
+            (.25, .20, .25, .15, .15), (5, 5, 5, 4, 3), {"L1": (2, 2, 2, 4, 5), "L3": (3, 4, 3, 2, 2)},
+            [{3: 2}, {0: 4, 2: 4, 3: 2, 4: 2}]),
+        "Kommissionierung (K2)": (
+            (.25, .25, .15, .15, .20), (5, 5, 2, 3, 4), {"K1": (1, 2, 5, 4, 4), "K3": (5, 3, 4, 3, 2)},
+            [{2: 1}, {0: 4, 2: 1, 4: 3}]),
+    }
+    nutzwert = lambda g, p: round(sum(a * b for a, b in zip(g, p)), 2)
+    zeilen = []
+    for analyse, (gewichte, favorit, andere, szenarien) in faelle.items():
+        name, bester = max(((k, nutzwert(gewichte, p)) for k, p in andere.items()), key=lambda x: x[1])
+        for szenario in [{}] + szenarien:
+            punkte = [szenario.get(i, p) for i, p in enumerate(favorit)]
+            wert = nutzwert(gewichte, punkte)
+            zeilen.append({"Analyse": analyse, "Punkte Vorzugsvariante": " / ".join(map(str, punkte)),
+                           "Nutzwert Vorzugsvariante": wert, "beste Alternative": name,
+                           "Nutzwert Alternative": bester,
+                           "Ergebnis": "kippt" if wert < bester else "Gleichstand" if wert == bester else "hält"})
+    df = pd.DataFrame(zeilen)
+    df.to_csv(OUT / "nwa_kritische_szenarien.csv", index=False)
+    return df
+
+
+def vergleich_v2_v3():
+    """Rechenbeispiel (A38): Ab welchen Hubkosten je Sendung trägt V3 seine jährlichen Mehrkosten?"""
+    zeilen = []
+    for mehrkosten in MEHRKOSTEN_V3_MIO:
+        zeile = {"Mehrkosten V3 (Mio. INR/Jahr)": mehrkosten}
+        for tage in (ARBEITSTAGE, 365):
+            zeile[f"Schwelle INR je Sendung, {tage} Tage"] = round(mehrkosten * 1e6 / (SENDUNGEN_L4_TAG * tage))
+        zeilen.append(zeile)
+    df = pd.DataFrame(zeilen)
+    df.to_csv(OUT / "block1_vergleich_v2_v3.csv", index=False)
+    print(f"30 Tage Hubbestand: {IMPORTANTEIL_WERT * 30 / 365:.2%} des Einkaufswerts")
     return df
 
 
@@ -303,3 +379,6 @@ if __name__ == "__main__":
     print(lagervarianten().to_string(index=False))
     print(kommissioniervarianten().to_string(index=False))
     print(kennzahlen(gueltig, roh).to_string(index=False))
+    print(lieferzeit_schwellen().to_string(index=False))
+    print(kritische_szenarien().to_string(index=False))
+    print(vergleich_v2_v3().to_string(index=False))

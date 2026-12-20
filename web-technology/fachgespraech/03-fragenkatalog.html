@@ -421,7 +421,7 @@ keine Route hinzugefügt. Im Gespräch erklären wir, welche Routen wir aufrufen
 und welche Statuscodes zurückkommen.</p>
 <p><strong>A3. Wo speichert der Server die Daten?</strong> In einer <code>Map</code> von Session-ID zu Session
 (<code>server/src/store.ts:5</code>). Nach einem Neustart sind alle Sessions weg. Wer gerade am Tisch sitzt,
-bekommt beim nächsten Poll 404 und kommt automatisch zurück zur Startseite.</p>
+bekommt beim nächsten Poll 404 und sieht «Session not found.» mit «Zurück zur Übersicht».</p>
 <p><strong>A4. Warum enden die Imports im Server auf <code>.ts</code>?</strong> Node 24 führt TypeScript direkt aus, indem es
 die Types weglässt. Es gibt keinen Build-Schritt, darum muss der echte Dateiname im Import stehen.</p>
 <p><strong>A5. Was macht <code>express.json()</code>?</strong> Die Zeile <code>app.use(express.json())</code>
@@ -451,7 +451,7 @@ Setter-Funktion zurück. Ein Aufruf des Setters rendert die Komponente neu.</p>
 z. B. ein Request oder ein Intervall. Das Cleanup räumt auf, wenn die Komponente verschwindet oder
 sich die Dependencies ändern, z. B. <code>clearInterval</code> (<code>client/src/hooks/useQuery.ts:45-49</code>).</p>
 <p><strong>B3. Was steht im Dependency-Array des Join-Effekts und warum?</strong> <code>[url, name]</code>
-(<code>client/src/components/PokerTablePage.tsx:66</code>). Der Effekt nutzt beide Werte. Ändert sich einer,
+(<code>client/src/components/PokerTablePage.tsx:62</code>). Der Effekt nutzt beide Werte. Ändert sich einer,
 soll er neu beitreten.</p>
 <p><strong>B4. Was macht das <code>ignore</code>-Flag?</strong> Kommt eine Antwort erst nach dem Cleanup an, wird sie
 verworfen. So setzt keine alte Antwort den State einer verschwundenen Komponente.</p>
@@ -492,17 +492,17 @@ ihn benutzt; mit <code>any</code> prüft TypeScript gar nichts. Der Server prüf
 Teilnehmer, weil Beitreten über den Namen geht. Verlässt eines den Tisch, ist der Platz für beide
 weg.</p>
 <p><strong>D3. Was passiert bei einem Reload am Tisch?</strong> Die App startet neu auf der Startseite, der Name ist
-noch da. Der alte Platz bleibt stehen (kein Cleanup). Tritt man mit demselben Namen wieder bei, ist
+noch da. Der alte Platz bleibt stehen (kein Leave). Tritt man mit demselben Namen wieder bei, ist
 es derselbe Platz.</p>
 <p><strong>D4. Was passiert, wenn jemand die Session löscht, während ich am Tisch sitze?</strong> Der nächste Poll
-bekommt 404 «Session not found.». Ein Effekt ruft dann <code>onLeave()</code> auf, und ich lande auf der
-Startseite (<code>client/src/components/PokerTablePage.tsx:68-73</code>). Das Leave im Cleanup bekommt 404,
-weil die Session schon weg ist; das ist harmlos.</p>
+bekommt 404 «Session not found.». Statt des Tisches sehe ich die Meldung und «Zurück zur
+Übersicht» (<code>client/src/components/PokerTablePage.tsx:64-84</code>). Ein Leave braucht es nicht, die
+Session ist schon weg.</p>
 <p><strong>D5. Warum wird die eigene Karte nach einer neuen Runde nicht mehr markiert?</strong> Markiert wird
 <code>myVote</code> nur, solange der Server für mich <code>hasVoted: true</code> meldet
-(<code>client/src/components/PokerTablePage.tsx:108-111</code>). Nach der neuen Runde ist das <code>false</code>.</p>
+(<code>client/src/components/PokerTablePage.tsx:102-105</code>). Nach der neuen Runde ist das <code>false</code>.</p>
 <p><strong>D6. Was passiert bei einem zweiten Klick auf dieselbe Karte?</strong> <code>handleCardClick</code> schickt
-<code>{ vote: null }</code> und nimmt die Stimme zurück (<code>client/src/components/PokerTablePage.tsx:117-131</code>).</p>
+<code>{ vote: null }</code> und nimmt die Stimme zurück (<code>client/src/components/PokerTablePage.tsx:111-125</code>).</p>
 <p><strong>D7. Warum wird nach jeder Aktion <code>refetch()</code> aufgerufen?</strong> Die Antwort eines <code>PUT</code> enthält nicht
 den ganzen Tisch (bei der Stimme nur den Teilnehmer). Mit <code>refetch()</code> sieht man das Ergebnis
 sofort, statt bis zu 2 s zu warten.</p>

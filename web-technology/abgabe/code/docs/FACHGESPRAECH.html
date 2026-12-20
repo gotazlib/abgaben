@@ -408,7 +408,7 @@ summary {
 <h1 id="scrum-poker--spickzettel-fürs-fachgespräch">Scrum Poker – Spickzettel fürs Fachgespräch</h1>
 <p>Im Fachgespräch wird jedes Gruppenmitglied einzeln zu beliebigen Stellen im Code befragt. Dieser
 Spickzettel fasst jede Datei in zwei bis drei Sätzen zusammen und beantwortet die 15
-wahrscheinlichsten Fragen. Verweise wie <code>PokerTablePage.tsx:38-66</code> bedeuten Datei und Zeilen.</p>
+wahrscheinlichsten Fragen. Verweise wie <code>PokerTablePage.tsx:39-62</code> bedeuten Datei und Zeilen.</p>
 <p><strong>In fünf Sätzen:</strong> Der Server ist die unveränderte Vorlage des Dozenten (Express, Daten in einer
 <code>Map</code> im Arbeitsspeicher). Der Client ist React mit TypeScript und benutzt die Helper des Dozenten
 für alle Requests. <code>App</code> wechselt über den State <code>activeSessionId</code> zwischen Startseite und
@@ -426,12 +426,13 @@ und stellt den Namen über einen Context bereit, also für alle Komponenten ohne
 (<code>client/src/components/UserProvider.tsx:12-13</code>). Der eigene Hook <code>useLocalStorage</code> speichert
 den Namen im Browser, damit er nach einem Reload noch da ist
 (<code>client/src/hooks/useLocalStorage.ts:12-29</code>).</li>
-<li><strong>Der Pokertisch (<code>PokerTablePage.tsx</code>).</strong> Beim Öffnen tritt man in einem <code>useEffect</code> bei; das
-Cleanup (der Aufräum-Teil des Effekts) meldet einen beim Verlassen wieder ab
-(<code>client/src/components/PokerTablePage.tsx:38-66</code>). Der Tisch wird alle 2 Sekunden neu geladen
+<li><strong>Der Pokertisch (<code>PokerTablePage.tsx</code>).</strong> Beim Öffnen tritt man in einem <code>useEffect</code> bei
+(<code>client/src/components/PokerTablePage.tsx:39-62</code>). Der Button «Verlassen» meldet einen zuerst
+auf dem Server ab und wechselt dann die Ansicht
+(<code>client/src/components/PokerTablePage.tsx:138-146</code>). Der Tisch wird alle 2 Sekunden neu geladen
 (Polling, <code>client/src/components/PokerTablePage.tsx:32</code>). Die eigene Karte merken wir uns in
 <code>myVote</code>, weil der Server sie vor dem Aufdecken nicht schickt
-(<code>client/src/components/PokerTablePage.tsx:124-130</code>).</li>
+(<code>client/src/components/PokerTablePage.tsx:118-124</code>).</li>
 <li><strong><code>useQuery</code> und <code>useMutation</code> aus der Vorlage.</strong> <code>useQuery</code> lädt Daten mit <code>GET</code>, auf Wunsch
 immer wieder (<code>client/src/hooks/useQuery.ts:21-50</code>). <code>useMutation</code> schickt Änderungen auf Klick
 (<code>POST</code>, <code>PUT</code>, <code>DELETE</code>) und meldet, ob es noch läuft oder einen Fehler gab
@@ -441,8 +442,7 @@ unverändert.</li>
 Body und Antwort (<code>server/README.md:70-81</code>). Wichtig sind: 200 OK, 201 neu erstellt, 204
 gelöscht (ohne Inhalt), 400 ungültige Eingabe, 404 nicht gefunden, 409 schon aufgedeckt.</li>
 <li><strong>Karteileichen bewusst nicht gelöst.</strong> Eine Karteileiche ist ein Platz, der bleibt, obwohl
-die Person weg ist, z. B. nach einem Reload: Dann läuft kein Cleanup
-(<code>client/src/components/PokerTablePage.tsx:60-65</code>). Die Vorlage kennt keine «zuletzt gesehen»-Zeit,
+die Person weg ist, z. B. nach einem Reload: Dann klickt niemand auf «Verlassen». Die Vorlage kennt keine «zuletzt gesehen»-Zeit,
 und den Server dürfen wir nicht ändern. Wer mit demselben Namen wieder beitritt, bekommt seinen
 Platz zurück, und Löschen räumt die Session auf.</li>
 </ol>
@@ -529,7 +529,7 @@ Platz zurück, und Löschen räumt die Session auf.</li>
 </tr>
 <tr>
 <td><code>components/PokerTablePage.tsx</code></td>
-<td>Der Tisch: tritt im <code>useEffect</code> bei und verlässt im Cleanup, pollt den Tisch alle 2 s, merkt sich die eigene Karte in <code>myVote</code> und schickt Karte, Aufdecken, neue Runde und Deck-Wechsel.</td>
+<td>Der Tisch: tritt im <code>useEffect</code> bei, meldet beim Klick auf «Verlassen» ab, pollt den Tisch alle 2 s, merkt sich die eigene Karte in <code>myVote</code> und schickt Karte, Aufdecken, neue Runde und Deck-Wechsel.</td>
 </tr>
 <tr>
 <td><code>components/CardDeck.tsx</code></td>
@@ -563,25 +563,25 @@ Platz zurück, und Löschen räumt die Session auf.</li>
 <h2 id="die-15-wahrscheinlichsten-fragen">Die 15 wahrscheinlichsten Fragen</h2>
 <p><strong>1. Wie wechselt die App zwischen Startseite und Tisch?</strong> Über den State <code>activeSessionId</code> in
 <code>App</code> (<code>App.tsx:11</code>). <code>null</code> zeigt die Startseite, sonst den Tisch (<code>App.tsx:17-20</code>). Erstellen und
-Beitreten rufen <code>onJoin(id)</code> auf, «Verlassen» <code>onLeave()</code>. Kein Router.</p>
+Beitreten rufen <code>onJoin(id)</code> auf, «Verlassen» nach dem Abmelden <code>onLeave()</code>. Kein Router.</p>
 <p><strong>2. Verfolgen Sie einen Klick auf eine Karte.</strong> <code>CardDeck</code> ruft <code>onCardClick</code> auf.
 <code>handleCardClick</code> schickt mit <code>useMutation</code> <code>PUT …/participants/:id/vote</code> mit <code>{ vote: "5" }</code>
 (oder <code>null</code> beim zweiten Klick), merkt sich die Karte in <code>myVote</code> und ruft <code>refetch()</code>
-(<code>PokerTablePage.tsx:117-131</code>). Die anderen sehen beim nächsten Poll nur <code>hasVoted: true</code>.</p>
+(<code>PokerTablePage.tsx:111-125</code>). Die anderen sehen beim nächsten Poll nur <code>hasVoted: true</code>.</p>
 <p><strong>3. Warum braucht es <code>myVote</code>?</strong> Der Server schickt vor dem Aufdecken bei allen <code>vote: null</code>,
 auch bei mir (<code>views.ts:21-25</code>). Darum merkt sich der Client die eigene Karte. Markiert wird sie
-nur, solange der Server für mich <code>hasVoted: true</code> meldet (<code>PokerTablePage.tsx:108-111</code>); nach einer
+nur, solange der Server für mich <code>hasVoted: true</code> meldet (<code>PokerTablePage.tsx:102-105</code>); nach einer
 neuen Runde verschwindet die Markierung so von selbst.</p>
 <p><strong>4. Was macht StrictMode mit dem Beitreten?</strong> Er startet den Effekt zweimal: Effekt, Cleanup,
 Effekt. Beide schicken <code>POST …/participants</code> mit demselben Namen; der Server gibt beim zweiten Mal
-denselben Teilnehmer zurück (idempotent). Die erste Antwort wird wegen <code>ignore</code> verworfen und
-schickt kein Leave, sonst wäre der gemeinsame Platz weg (<code>PokerTablePage.tsx:38-66</code>).</p>
-<p><strong>5. Wann wird die Session verlassen?</strong> Im Cleanup des Join-Effekts, also wenn <code>PokerTablePage</code>
-verschwindet, z. B. nach «Verlassen» (<code>PokerTablePage.tsx:60-65</code>). Bei Reload oder geschlossenem
-Tab läuft kein Cleanup. Wird die Session gelöscht, meldet der Poll 404 «Session not found.», und
-ein zweiter Effekt ruft <code>onLeave()</code> auf: Alle am Tisch landen auf der Startseite
-(<code>PokerTablePage.tsx:68-73</code>). Das Leave im Cleanup bekommt dann 404; das ist harmlos. Dasselbe
-passiert nach einem Server-Neustart: Die Session ist dann weg, der Poll bekommt ebenfalls 404.</p>
+denselben Teilnehmer zurück (idempotent). Die erste Antwort wird wegen <code>ignore</code> verworfen
+(<code>PokerTablePage.tsx:39-62</code>).</p>
+<p><strong>5. Wann wird die Session verlassen?</strong> Beim Klick auf «Verlassen»: <code>handleLeave</code> schickt <code>DELETE</code>
+und ruft erst bei Erfolg <code>onLeave()</code> auf (<code>PokerTablePage.tsx:138-146</code>). Während des Requests steht
+«Wird verlassen …», bei einem Fehler eine Meldung mit «Trotzdem zur Übersicht». Bei Reload oder
+geschlossenem Tab wird nichts geschickt. Wird die Session gelöscht, meldet der Poll 404 «Session
+not found.»: Alle am Tisch sehen die Meldung und «Zurück zur Übersicht»
+(<code>PokerTablePage.tsx:64-84</code>). Dasselbe passiert nach einem Server-Neustart.</p>
 <p><strong>6. Was macht ihr gegen Karteileichen?</strong> Technisch nichts, weil die Vorlage kein <code>lastSeen</code> kennt
 und wir sie nicht ändern dürfen. Gleicher Name bekommt seinen Platz zurück, Löschen räumt auf, und
 weil von Hand aufgedeckt wird, blockiert eine Karteileiche nichts.</p>

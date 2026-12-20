@@ -895,7 +895,7 @@ Alle Routen. Jede Route hat denselben Aufbau: Session holen (sonst 404) → Body
 ```
 
 - **Was macht das?** Verlassen: Person entfernen, 204. Unbekannte Session oder Person: 404.
-- **Warum so?** Der Client schickt das im Cleanup seines Beitritts-Effekts.
+- **Warum so?** Der Client schickt das beim Klick auf «Verlassen».
 
 #### `server/src/routes/sessions.ts:169-187` · PUT …/vote (suchen)
 

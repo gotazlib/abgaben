@@ -9,7 +9,7 @@ from pathlib import Path
 
 ZIEL = Path(__file__).resolve().parent
 NAME = "block3-soll-flussdiagramm"
-B, H = 1700, 1075
+B, H = 1700, 1125
 FONT = "Liberation Sans, Arial, sans-serif"
 
 # Farben
@@ -24,11 +24,11 @@ GRAU = "#7F7F7F"
 teile = []
 
 
-def box(x, y, w, h, zeilen, fill=EIGEN, stroke=MAT, fett=0, gross=15, dash=None):
+def box(x, y, w, h, zeilen, fill=EIGEN, stroke=MAT, fett=0, gross=20, dash=None):
     d = f' stroke-dasharray="{dash}"' if dash else ""
     teile.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" '
                  f'fill="{fill}" stroke="{stroke}" stroke-width="2"{d}/>')
-    zeilenhoehe = gross + 5
+    zeilenhoehe = gross + 4
     start = y + h / 2 - (len(zeilen) - 1) * zeilenhoehe / 2 + gross / 3
     for i, z in enumerate(zeilen):
         gewicht = "bold" if i < fett else "normal"
@@ -45,7 +45,7 @@ def pfeil(punkte, farbe=MAT, dash=None, breite=2.5, label=None, lx=0, ly=0):
     teile.append(f'<path d="{pfad}" fill="none" stroke="{farbe}" stroke-width="{breite}"'
                  f'{d} marker-end="url(#{marker})"/>')
     if label:
-        teile.append(f'<text x="{lx}" y="{ly}" font-size="13" fill="{farbe}" '
+        teile.append(f'<text x="{lx}" y="{ly}" font-size="17" fill="{farbe}" '
                      f'font-style="italic">{label}</text>')
 
 
@@ -60,65 +60,65 @@ spalten = [(20, 250, "Beschaffung"), (290, 270, "Wareneingang und Lager"),
            (1160, 300, "Endmontage FG"), (1480, 200, "Versand")]
 for x, w, t in spalten:
     teile.append(f'<rect x="{x}" y="70" width="{w}" height="36" fill="{MAT}" rx="4"/>')
-    text(x + w / 2, 94, t, 16, "white", gewicht="bold")
+    text(x + w / 2, 95, t, 20, "white", gewicht="bold")
     teile.append(f'<rect x="{x}" y="112" width="{w}" height="760" fill="#FAFAFA" '
                  f'stroke="#e1e5ea"/>')
 
 
 # --- Beschaffung ------------------------------------------------------------
-box(35, 140, 220, 95, ["Lieferanten lokal", "≈ 97 % des Einkaufswerts",
-                       "A/B: Abrufe aus Rahmenvertrag"], fett=1)
-box(35, 265, 220, 105, ["Lieferanten Übersee", "inkl. Übersee-C-Teile,", "gesammelt über",
-                        "Zollverschluss (V3)"], fett=1)
+box(35, 140, 220, 95, ["Lieferanten lokal", "≈ 97 % des Werts, A/B:",
+                       "Rahmenvertrag, Abrufe"], fett=1)
+box(35, 265, 220, 105, ["Lieferanten Übersee", "inkl. C-Teile, gesammelt",
+                        "über Zollverschluss (V3)"], fett=1)
 box(35, 400, 220, 95, ["C-Teile lokal", "C-Teile-Management,", "Konsignation (65 % Pos.)"],
     fill=EXTERN, stroke=GRAU, fett=1)
 box(35, 525, 220, 95, ["Outsourcing-Partner", "kurzfristig Kit-Kanban,", "dann Modular Sourcing"],
     fill=EXTERN, stroke=GRAU, fett=1)
-box(35, 650, 220, 95, ["andere SFG/FG-Hersteller,", "bestehendes Werk:", "~70 % der Teile"],
-    fill=EXTERN, stroke=GRAU, fett=1, gross=13)
+box(35, 650, 220, 95, ["Andere Hersteller,", "bestehendes Werk:", "~70 % der Teile"],
+    fill=EXTERN, stroke=GRAU, fett=1)
 
 # --- Wareneingang / Zentrallager ------------------------------------------
 box(305, 150, 240, 100, ["Wareneingang", "QSV + Skip-Lot-Prüfung,", "Scan/EDI-Lieferavis"],
     fett=1)
-box(305, 300, 240, 190, ["Lager 1 = Zentrallager", "(automatisiert)",
-                         "HRL Paletten + AKL Behälter", "Zollverschluss-Bereich",
-                         "ABC/Zugriffs-Platzvergabe", "Ware-zur-Person-", "Kommissionierung"],
-    fett=2, gross=14)
-box(305, 540, 240, 105, ["Lager 2 (Produktionslager)", "entfällt: kein LKW-Shuttle,",
+box(305, 300, 240, 190, ["Zentrallager", "(Lager 1, automatisiert)",
+                         "HRL + AKL", "Zollverschluss-Bereich",
+                         "ABC-Platzvergabe", "Ware-zur-Person-", "Kommissionierung"],
+    fett=1)
+box(305, 540, 240, 105, ["Lager 2 entfällt", "kein LKW-Shuttle,",
                          "keine 2. Lagerstufe"], fill="white", stroke=GRAU, fett=1, dash="6 4")
 
 # --- Produktionsversorgung ----------------------------------------------------
-box(595, 300, 210, 110, ["Milkrun (Routenzug)", "feste Takte je Schicht,", "Behälter-Kanban"],
+box(595, 300, 210, 110, ["Milkrun", "feste Takte je Schicht,", "Behälter-Kanban"],
     fett=1)
 box(595, 460, 210, 110, ["Supermärkte", "an Inseln und Linie,", "Reichweite ≤ 1 AT"], fett=1)
 box(595, 620, 210, 95, ["C-Teile lokal direkt", "2-Behälter-Kanban", "an den Verbauort"],
     fill=EXTERN, stroke=GRAU, fett=1)
 
 # --- SFG-Fertigung ------------------------------------------------------------
-for i, (t1, t2) in enumerate([("Fertigungsinsel 1", "Teilefamilie 1 (Know-how-Teile)"),
-                              ("Fertigungsinsel 2", "Teilefamilie 2 (Schwierigteile)"),
+for i, (t1, t2) in enumerate([("Fertigungsinsel 1", "Know-how-Teile"),
+                              ("Fertigungsinsel 2", "schwierige Teile"),
                               ("Fertigungsinsel n", "weitere Teilefamilien")]):
-    box(860, 150 + i * 120, 260, 95, [t1, t2, "Gruppenfertigung, Kanban"], fett=1, gross=14)
+    box(860, 150 + i * 120, 260, 95, [t1, t2, "Gruppenfertigung, Kanban"], fett=1)
 box(860, 545, 260, 120, ["SFG-Supermarkt", "CODP Anlagenbau (ATO)", "standardisierte SFG",
                          "Bestand per S&amp;OP"], fill="#FBE5D6", stroke=CODP, fett=2)
-text(965, 690, "vorgelagert: prognose-/", 13, CODP)
-text(965, 707, "verbrauchsgesteuert", 13, CODP)
-text(965, 727, "nachgelagert: auftrags-", 13, CODP)
-text(965, 744, "gesteuert", 13, CODP)
+text(963, 692, "vorgelagert: prognose-/", 18, CODP)
+text(963, 713, "verbrauchsgesteuert", 18, CODP)
+text(963, 743, "nachgelagert:", 18, CODP)
+text(963, 764, "auftragsgesteuert", 18, CODP)
 
 # --- Endmontage -----------------------------------------------------------------
-box(1180, 150, 260, 120, ["Taktlinie Endgeräte (MtS)", "Eigenlabel: FG-Bestand,", "OEM: Forecast + EDI-Abruf",
+box(1180, 150, 260, 120, ["Taktlinie Endgeräte", "Eigenlabel: MtS, Bestand;", "OEM: Forecast + EDI-Abruf;",
                           "Heijunka-Glättung"], fett=1)
-box(1180, 320, 260, 130, ["Montagezelle Anlagenmodule", "ATO, Express-Spur,",
+box(1180, 320, 260, 130, ["Montagezelle Anlagen", "ATO, Express-Spur,",
                           "reservierte Kapazität,", "Poka-Yoke + Endprüfung"], fett=1)
 box(1180, 500, 200, 95, ["Qualitätsregelkreis", "SPC an Inseln/Linie,", "8D-Rückmeldung"],
-    fett=1, gross=14)
+    fett=1, gross=19)
 
 # --- Versand ---------------------------------------------------------------------
-box(1495, 150, 170, 140, ["Versand", "konsolidiert", "OEM-DCs + Fachhandel", "+ Zukaufteile (Lager 3)",
-                         "→ Kap. Distribution"], fill=EXTERN, stroke=GRAU, fett=2, gross=14)
+box(1495, 150, 170, 140, ["Versand", "konsolidiert", "OEM, Fachhandel", "+ Zukaufteile",
+                         "(Lager 3)"], fill=EXTERN, stroke=GRAU, fett=2)
 box(1495, 320, 170, 130, ["Versand", "Luftfracht", "Anlagenmodule", "zum Montageort",
-                         "+ Zukaufteile (Lager 3)"], fill=EXTERN, stroke=GRAU, fett=2, gross=14)
+                         "+ Zukaufteile"], fill=EXTERN, stroke=GRAU, fett=2)
 
 # --- Materialfluss ---------------------------------------------------------------
 pfeil([(255, 187), (305, 195)])
@@ -144,9 +144,9 @@ for y in (197, 317, 437):
 pfeil([(1135, 520), (1135, 535), (1060, 535), (1060, 545)])
 
 # --- Informationsfluss (Pull) ------------------------------------------------
-box(860, 900, 580, 70, ["S&amp;OP rollierend (APO): Kapazität, Material, Kanban-Kreise",
+box(860, 900, 580, 70, ["S&amp;OP rollierend (APO): Kapazität, Material, Kanban",
                         "Aufträge/EDI-Abrufe → Kanban-Signale gegen den Materialfluss"],
-    fill="#E2EFDA", stroke=INFO, fett=1, gross=14)
+    fill="#E2EFDA", stroke=INFO, fett=1, gross=20)
 pfeil([(1410, 900), (1410, 455)], INFO, "7 5", 2)
 pfeil([(1440, 935), (1580, 935), (1580, 450)], INFO, "7 5", 2)
 pfeil([(860, 935), (700, 935), (700, 720)], INFO, "7 5", 2, "Kanban", 710, 888)
@@ -155,25 +155,22 @@ pfeil([(305, 200), (290, 200), (290, 130), (150, 130), (150, 140)], INFO, "7 5",
       "EDI-Abruf", 165, 126)
 
 # --- Legende --------------------------------------------------------------------
-lx, ly = 30, 900
-teile.append(f'<rect x="{lx}" y="{ly}" width="780" height="160" fill="white" stroke="#ccc" rx="6"/>')
-text(lx + 15, ly + 25, "Legende", 15, anker="start", gewicht="bold")
-pfeil([(lx + 15, ly + 50), (lx + 85, ly + 50)])
-text(lx + 95, ly + 55, "Materialfluss", 14, anker="start")
-pfeil([(lx + 15, ly + 80), (lx + 85, ly + 80)], INFO, "7 5", 2)
-text(lx + 95, ly + 85, "Informationsfluss / Kanban (Pull)", 14, anker="start")
-for i, (f, s, t) in enumerate([(EIGEN, MAT, "Grofu-eigener Prozess"),
-                                (EXTERN, GRAU, "Partner / extern"),
-                                ("white", GRAU, "entfällt bzw. wird abgebaut"),
-                                ("#FBE5D6", CODP, "Entkopplungspunkt (CODP)")]):
-    x = lx + 330 + (i % 2) * 220
-    y = ly + 40 + (i // 2) * 45
-    teile.append(f'<rect x="{x}" y="{y}" width="30" height="22" fill="{f}" stroke="{s}" '
+text(35, 925, "Legende", 20, anker="start", gewicht="bold")
+pfeil([(35, 952), (105, 952)])
+text(115, 958, "Materialfluss", 18, anker="start")
+pfeil([(260, 952), (330, 952)], INFO, "7 5", 2)
+text(340, 958, "Informationsfluss, Kanban (Pull)", 18, anker="start")
+for x, f, s, t in [(35, EIGEN, MAT, "Grofu-eigener Prozess"),
+                   (330, EXTERN, GRAU, "Partner, extern"),
+                   (560, "white", GRAU, "entfällt, wird abgebaut"),
+                   (860, "#FBE5D6", CODP, "Entkopplungspunkt (CODP)")]:
+    teile.append(f'<rect x="{x}" y="1000" width="30" height="22" fill="{f}" stroke="{s}" '
                  f'stroke-width="2" rx="4"/>')
-    text(x + 38, y + 16, t, 13, anker="start")
-text(lx + 15, ly + 128, "AT = Arbeitstag; QSV = Qualitätssicherungsvereinbarung; Pos. = Positionen (Materialnummern)", 12, "#444", "start")
-text(lx + 15, ly + 146, "MtS/MtO/ATO = Make-to-Stock/Make-to-Order/Assemble-to-Order; "
-     "HRL/AKL = Hochregal-/Automatisches Kleinteilelager", 12, "#444", "start")
+    text(x + 40, 1017, t, 18, anker="start")
+text(35, 1065, "AT = Arbeitstag; QSV = Qualitätssicherungsvereinbarung; Pos. = Positionen (Materialnummern); "
+     "MtS = Make-to-Stock;", 18, "#444", "start")
+text(35, 1091, "ATO = Assemble-to-Order; HRL/AKL = Hochregal-/Automatisches Kleinteilelager",
+     18, "#444", "start")
 
 OBEN_SCHNITT = 55  # Titel setzt der Build, daher oberen Rand abschneiden
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{B}" height="{H - OBEN_SCHNITT}" viewBox="0 {OBEN_SCHNITT} {B} {H - OBEN_SCHNITT}"

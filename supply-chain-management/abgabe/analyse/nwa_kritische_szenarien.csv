@@ -1,0 +1,24 @@
+Analyse,Punkte Vorzugsvariante,Nutzwert Vorzugsvariante,beste Alternative,Nutzwert Alternative,Ergebnis
+Importroute (V3),4 / 4 / 5 / 3 / 4 / 2,3.9,V2,3.25,hält
+Importroute (V3),3 / 4 / 5 / 3 / 4 / 2,3.65,V2,3.25,hält
+Importroute (V3),4 / 4 / 5 / 3 / 3 / 2,3.75,V2,3.25,hält
+Importroute (V3),4 / 3 / 5 / 3 / 4 / 2,3.7,V2,3.25,hält
+Importroute (V3),4 / 4 / 4 / 3 / 4 / 2,3.7,V2,3.25,hält
+Importroute (V3),4 / 3 / 5 / 3 / 3 / 2,3.55,V2,3.25,hält
+Importroute (V3),3 / 3 / 4 / 3 / 4 / 2,3.25,V2,3.25,Gleichstand
+Importroute (V3),3 / 3 / 4 / 3 / 3 / 2,3.1,V2,3.25,kippt
+Anlagenbau (Insel),4 / 4 / 4 / 3,3.9,Werkstatt,3.25,hält
+Anlagenbau (Insel),3 / 4 / 4 / 3,3.5,Werkstatt,3.25,hält
+Anlagenbau (Insel),3 / 3 / 4 / 3,3.15,Werkstatt,3.25,kippt
+Endgeräte (Fliess),5 / 5 / 4 / 1,4.0,Insel,3.45,hält
+Endgeräte (Fliess),4 / 5 / 4 / 1,3.65,Insel,3.45,hält
+Endgeräte (Fliess),4 / 4 / 4 / 1,3.4,Insel,3.45,kippt
+SFG neues Werk (Insel),4 / 4 / 4 / 4,4.0,Fliess,3.75,hält
+SFG neues Werk (Insel),4 / 4 / 4 / 3,3.8,Fliess,3.75,hält
+SFG neues Werk (Insel),3 / 4 / 4 / 4,3.7,Fliess,3.75,kippt
+Lagerstruktur (L2),5 / 5 / 5 / 4 / 3,4.55,L3,2.9,hält
+Lagerstruktur (L2),5 / 5 / 5 / 2 / 3,4.25,L3,2.9,hält
+Lagerstruktur (L2),4 / 5 / 4 / 2 / 2,3.6,L3,2.9,hält
+Kommissionierung (K2),5 / 5 / 2 / 3 / 4,4.05,K3,3.45,hält
+Kommissionierung (K2),5 / 5 / 1 / 3 / 4,3.9,K3,3.45,hält
+Kommissionierung (K2),4 / 5 / 1 / 3 / 3,3.45,K3,3.45,Gleichstand
